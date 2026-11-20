@@ -42,22 +42,23 @@ const skills = [
       'Brand Strategy & Positioning',
       'Campaign & Launch Communication',
       'Art Direction',
-      'Content Marketing',
       'Social Media Management',
-      'Copywriting & Editing',
-      'Competitive Analysis',
+      'Creative Testing',
       'PR & Event Marketing',
     ],
   },
   {
+    /* 工具表照 2026-11 版简历：加了 InDesign（整条包装和手册都是在它里面
+       出的印刷文件，之前漏了），撤掉 Premiere Pro —— 简历上没有它，
+       而这一页的作用是和简历对得上号。 */
     label: 'Tools',
     items: [
-      'Photoshop',
+      'InDesign',
       'Illustrator',
+      'Photoshop',
       'After Effects',
-      'Premiere Pro',
-      'Canva',
       'Figma',
+      'Canva',
       'Procreate',
       'Blender',
       'Unity',
@@ -67,37 +68,47 @@ const skills = [
   },
 ];
 
-/* 经历照简历走：三条专业经历，和简历一字不差地对得上。
-   原来这里有六条（角色设计、纹身、Muke 实习，而且 Zenith 和西南应用心理
-   研究院分成两行）。简历把那两家并成了一条 —— 它们是一个集团下的两家公司，
-   分开写反而像两份短工。
+/* 经历照 2026-11 版简历走，但比简历多一条。
 
    href 指向作品集里对应的项目页。招聘的人读到 NUO2 那一行，
    下一步想干的事就是看这个项目，中间不该隔着一次「回首页再找」。
 
-   Zenith 这条不写行业。简历上写的是 audit and legal firm，而站内
-   Zenith 项目页跟的是手册，写的是工程造价咨询 / 全过程工程项目管理 ——
-   把两种说法同时摆在一个站上，是肉眼可见的自相矛盾。
-   数字（30% 认知、30 周年、20% 触达）全部照简历保留，只是不定性行业。 */
+   Zenith 这条简历上已经没有了 —— 一页纸放不下，砍的是最旧的那条。
+   站上没有页数限制，/work/zenith/ 项目页也一直在，所以留着，排在最后。
+   （2026-11-20 她本人定的。）
+   这条不写行业：简历旧版写的是 audit and legal firm，而站内 Zenith
+   项目页跟的是手册，写的是工程造价咨询 / 全过程工程项目管理 ——
+   两种说法同时摆在一个站上是肉眼可见的自相矛盾。
+   数字（30% 认知、30 周年、20% 触达）保留，只是不定性行业。
+
+   Speakmo 这条简历改了职称和地点：Digital Marketing Apprentice → Social
+   Media & Content Intern，Toronto → San Francisco（远程）；那个 4x 也
+   变成了 6x。全部照新的来。 */
 const experience = [
   {
     year: '2026 —',
-    role: 'Digital Marketing Apprentice',
-    at: 'Speakmo, voice-based social app · Toronto',
+    role: 'Digital Marketing Coordinator',
+    at: 'Northern Ashanti · Toronto (part-time)',
+    note: 'Run the weekly content calendar across Instagram, TikTok and Facebook, cutting one shoot into short video, carousels and Stories for product launches and seasonal campaigns. Prepare the visual references and shot lists that brief each shoot, and handle approvals and community replies with the founder.',
+  },
+  {
+    year: '2026 —',
+    role: 'Social Media & Content Intern',
+    at: 'Speakmo, voice-based social app · San Francisco (remote)',
     /* 这条通到 Speakmo 的 TikTok 号 —— 它没有作品集页面，但那个号就是
        这份工作的成品本身，和 NUO2 点进项目页是同一个道理：
        读到这一行的人下一步想看的就是它。
        外链，所以箭头是 ↗ 不是 → —— 站内导航和跳出去不是一回事。 */
     href: 'https://www.tiktok.com/@realvoiceclips',
     external: true,
-    note: 'Launched the organic content program on TikTok and Instagram from zero — 20+ short-form videos in the first six weeks, and the visual template that turns long-form audio into captioned, waveform-led clips. Weekly test-and-learn: the strongest format runs 4x the views of the weakest.',
+    note: 'Six pieces of organic content a week for TikTok and Instagram, with hooks and formats tested against watch time and reported twice weekly. Within a month of the first post, a later one landed roughly 6x the views. Also QA the app flows, report bugs straight to the founder, and make the App Store listing visuals.',
   },
   {
     year: '2025 — 2026',
     role: 'Design Lead, Branding & Visual Identity (Contract)',
     at: 'Nuo-Oxygen (NUO2), premium craft rice-wine label · Vancouver',
     href: '/work/nuo2/',
-    note: 'Repositioned a premium craft beverage from consumer research to retail launch, placing the range in 2 Beijing locations including a counter at Parkview Green. Built the identity system — logotype, typography, colour, illustration — and applied it across a 7-flavour, 8-SKU range plus gift sets, apparel and retail banners.',
+    note: 'Repositioned a premium craft beverage from consumer research to retail launch, placing the range in 2 Beijing locations including a counter at Parkview Green. Wrote the strategy deck, built the identity system — logotype, typography, colour, illustration — and applied it across a 7-flavour, 8-SKU range plus gift sets, apparel and retail banners. The illustration came off a generative pipeline I art-directed: collage language, palette and bottle crop locked first, every output colour-matched into one print-ready series.',
   },
   {
     year: '2023 — 2024',
@@ -253,18 +264,20 @@ const revised = new Date().toISOString().slice(0, 10);
             <p class="lede">
               I'm a brand designer and marketer in Toronto, finishing a Master of Digital
               Media at Northeastern. I've built two complete visual identity systems from
-              research through production — one onto retail shelves, one across a
-              company's 30th anniversary — lifted brand recognition 30%, grew audience
+              research through production — one onto retail shelves in Beijing, one across
+              a company's 30th anniversary — lifted brand recognition 30%, grew audience
               reach 20%, and hold credited artwork on a commercially released single.
+              Right now I run the weekly content for two companies, one consumer brand and
+              one app.
             </p>
             <div class="id-detail">
               <p class="prose">
-                I take a brand the whole way: research and positioning, the identity
-                itself, then the campaign that launches it and the file that goes to the
-                printer. The two halves are the same job to me — a system nobody sees is
-                not finished, and a campaign with nothing behind it runs out in a week.
-                I work bilingually in English and Chinese, which is most of why the NUO2
-                range reads correctly on a shelf in Beijing.
+                I take a brand the whole way: from the first research conversation to the
+                file that goes to print, then the content that announces it. The two
+                halves are the same job to me — a system nobody sees is not finished, and
+                a campaign with nothing behind it runs out in a week. I work bilingually
+                in English and Chinese, which is most of why the NUO2 range reads
+                correctly on a shelf in Beijing.
               </p>
               <!-- 跨度没丢，挪到第二段。这里它是「我还能干什么」，
                    而不是「我是什么」—— 位置对了，它就是加分项不是杂音。 -->
@@ -297,12 +310,12 @@ const revised = new Date().toISOString().slice(0, 10);
             </div>
             <div>
               <dt>Contact</dt>
-              <dd><a href="mailto:ruojingpu19@gmail.com">ruojingpu19@gmail.com</a></dd>
+              <dd><a href="mailto:janepucreative@gmail.com">janepucreative@gmail.com</a></dd>
             </div>
             <div>
               <dt>Elsewhere</dt>
               <dd>
-                <a href="https://www.linkedin.com/in/ruojing-pu-94067a33b/">LinkedIn ↗</a><br />
+                <a href="https://www.linkedin.com/in/janepucreative">LinkedIn ↗</a><br />
                 <a href="https://www.instagram.com/luvsic707/">Instagram ↗</a><br />
                 <!-- 标明是 Speakmo 的号，不是她个人号 —— 它和上面两个不是
                      同一类东西：那两个是「找她本人」，这个是「看她做的活」。

@@ -9,15 +9,16 @@ const cases = (await getCollection('projects')).filter((p) => (!p.data.draft || 
 const revised = new Date().toISOString().slice(0, 10);
 
 /* 联系方式 —— 改这里就行 */
-const email = 'ruojingpu19@gmail.com';
+const email = 'janepucreative@gmail.com';
 
 /* 社交链接 —— 加一行就多一个，删一行就少一个 */
 const links = [
   { label: 'EMAIL',     href: `mailto:${email}` },
   { label: 'INSTAGRAM', href: 'https://www.instagram.com/luvsic707/' },
   /* 求职站上这条不能少 —— 加拿大这边 HR 看完作品集第一件事就是翻 LinkedIn。
-     地址取自 Master Resume 里那个超链接，不是我编的。 */
-  { label: 'LINKEDIN',  href: 'https://www.linkedin.com/in/ruojing-pu-94067a33b/' },
+     地址取自 Master Resume 里那个超链接，不是我编的。
+     2026-11-20：她换成了自定义短链 /in/janepucreative，和新简历一致。 */
+  { label: 'LINKEDIN',  href: 'https://www.linkedin.com/in/janepucreative' },
   /* 作品集里有两个项目是能跑的东西（The Last Compact、For U），源码就在这个
      账号下。偏技术的岗位会去翻，翻得到比说得好使。 */
   { label: 'GITHUB',    href: 'https://github.com/luvsic707' },

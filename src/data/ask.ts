@@ -226,7 +226,7 @@ export const ANSWERS: Answer[] = [
       'Toronto. Open to full time, contract and freelance, and used to working remotely across time zones. The fastest route is email.',
     go: [
       { label: 'Get in touch', href: '/info' },
-      { label: 'ruojingpu19@gmail.com', href: 'mailto:ruojingpu19@gmail.com' },
+      { label: 'janepucreative@gmail.com', href: 'mailto:janepucreative@gmail.com' },
     ],
   },
   {
@@ -240,8 +240,8 @@ export const ANSWERS: Answer[] = [
     say:
       'Email is read first. LinkedIn and Instagram both work. A CV goes out on request, tailored to what you are hiring for.',
     go: [
-      { label: 'ruojingpu19@gmail.com', href: 'mailto:ruojingpu19@gmail.com' },
-      { label: 'LinkedIn', href: 'https://www.linkedin.com/in/ruojing-pu-94067a33b/' },
+      { label: 'janepucreative@gmail.com', href: 'mailto:janepucreative@gmail.com' },
+      { label: 'LinkedIn', href: 'https://www.linkedin.com/in/janepucreative' },
       { label: 'Instagram', href: 'https://www.instagram.com/luvsic707/' },
     ],
   },
