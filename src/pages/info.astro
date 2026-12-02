@@ -95,10 +95,17 @@ const experience = [
     role: 'Digital Marketing Coordinator',
     at: 'Northern Ashanti · Toronto (part-time)',
     note: 'Run the weekly content calendar across Instagram, TikTok and Facebook, cutting one shoot into short video, carousels and Stories for product launches and seasonal campaigns. Prepare the visual references and shot lists that brief each shoot, and handle approvals and community replies with the founder.',
-    /* ↓ 号还没拿到。她给了就填这里，格式和 Speakmo 那条一样，
-       模板会自己把它排成底下那一行。查不到是因为 Instagram 和 TikTok
-       对没登录的请求一律返回 200，真号假号长得一模一样，不能猜。 */
-    social: [],
+    /* LinkedIn 那条她给的原址是 /company/northern-ashanti/posts/?feedView=all
+       —— 那是她自己浏览时的地址栏快照。砍到公司主页：
+       /posts/ 是子页，?feedView=all 是视图参数，外链不该带着别人的会话状态。
+
+       Instagram 还缺。她发过来的是 instagram.com 光秃秃一个域名，没有用户名，
+       挂上去就是跳到 Instagram 首页，不是这个品牌的号。
+       不猜：IG 对没登录的请求一律返回 200，真号假号长得一模一样。 */
+    social: [
+      { label: 'TikTok', href: 'https://www.tiktok.com/@northern.ashanti' },
+      { label: 'LinkedIn', href: 'https://www.linkedin.com/company/northern-ashanti/' },
+    ],
   },
   {
     year: '2026 —',
