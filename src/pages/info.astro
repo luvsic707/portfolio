@@ -70,8 +70,13 @@ const skills = [
 
 /* 经历照 2026-11 版简历走，但比简历多一条。
 
-   href 指向作品集里对应的项目页。招聘的人读到 NUO2 那一行，
-   下一步想干的事就是看这个项目，中间不该隔着一次「回首页再找」。
+   每条有两个挂链接的位置，分工别混：
+     href   —— 站内项目页，挂在职位名上，箭头 →。招聘的人读到 NUO2 那一行，
+               下一步想干的事就是看这个项目，中间不该隔着一次「回首页再找」。
+     social —— 这份工作在运营的社交账号，排在说明底下那一行，箭头 ↗。
+               站内导航和跳出去不是一回事，所以不共用一个位置。
+               一条经历可以挂好几个号（Northern Ashanti 是 IG / TikTok /
+               Facebook 三个），所以是数组不是单个。
 
    Zenith 这条简历上已经没有了 —— 一页纸放不下，砍的是最旧的那条。
    站上没有页数限制，/work/zenith/ 项目页也一直在，所以留着，排在最后。
@@ -90,18 +95,19 @@ const experience = [
     role: 'Digital Marketing Coordinator',
     at: 'Northern Ashanti · Toronto (part-time)',
     note: 'Run the weekly content calendar across Instagram, TikTok and Facebook, cutting one shoot into short video, carousels and Stories for product launches and seasonal campaigns. Prepare the visual references and shot lists that brief each shoot, and handle approvals and community replies with the founder.',
+    /* ↓ 号还没拿到。她给了就填这里，格式和 Speakmo 那条一样，
+       模板会自己把它排成底下那一行。查不到是因为 Instagram 和 TikTok
+       对没登录的请求一律返回 200，真号假号长得一模一样，不能猜。 */
+    social: [],
   },
   {
     year: '2026 —',
     role: 'Social Media & Content Intern',
     at: 'Speakmo, voice-based social app · San Francisco (remote)',
-    /* 这条通到 Speakmo 的 TikTok 号 —— 它没有作品集页面，但那个号就是
-       这份工作的成品本身，和 NUO2 点进项目页是同一个道理：
-       读到这一行的人下一步想看的就是它。
-       外链，所以箭头是 ↗ 不是 → —— 站内导航和跳出去不是一回事。 */
-    href: 'https://www.tiktok.com/@realvoiceclips',
-    external: true,
     note: 'Six pieces of organic content a week for TikTok and Instagram, with hooks and formats tested against watch time and reported twice weekly. Within a month of the first post, a later one landed roughly 6x the views. Also QA the app flows, report bugs straight to the founder, and make the App Store listing visuals.',
+    /* 这条没有作品集页面，但她运营的那个号就是这份工作的成品本身 ——
+       读到这一行的人下一步想看的就是它。 */
+    social: [{ label: 'TikTok', href: 'https://www.tiktok.com/@realvoiceclips' }],
   },
   {
     year: '2025 — 2026',
@@ -375,6 +381,14 @@ const revised = new Date().toISOString().slice(0, 10);
                         >{e.role}<span class="tbl-go" aria-hidden="true">{e.external ? '↗' : '→'}</span></a>
                       : e.role}
                     <span class="tbl-note">{e.note}</span>
+                    {e.social?.length > 0 && (
+                      <span class="tbl-social">
+                        {e.social.map((s) => (
+                          <a href={s.href} target="_blank" rel="noopener noreferrer"
+                            >{s.label}<span class="tbl-go" aria-hidden="true">↗</span></a>
+                        ))}
+                      </span>
+                    )}
                   </td>
                   <td>{e.at}</td>
                   <td class="num">{e.year}</td>
@@ -621,6 +635,28 @@ const revised = new Date().toISOString().slice(0, 10);
     line-height: 1.65;
     color: var(--ink-soft);
   }
+
+  /* 这份工作在运营的社交账号，排在说明底下。
+     和 .tbl-note 同一个字级、同一个灰 —— 它是那段说明的尾注，不是新的一层。
+     行内排布、gap 撑开，一条经历挂三个号也不会连成一串。
+     下划线常驻（不是 hover 才有）：触屏上没有 hover，能点必须一眼看得出。 */
+  .tbl-social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35em 1.1em;
+    margin-top: 0.55em;
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    color: var(--ink-faint);
+  }
+
+  .tbl-social a {
+    border-bottom: 1px solid var(--line-strong);
+    transition: border-color 0.2s var(--ease), color 0.2s var(--ease);
+  }
+
+  .tbl-social a:hover { border-bottom-color: var(--red); color: var(--red); }
+  .tbl-social a:hover .tbl-go { transform: translateX(0.18em); color: var(--red); }
 
   /* Published 那一节的引子。.lede 是整页唯一放大的那一段，不能挪用，
      所以这里走 .tbl-note 的字级 —— 它说明的是下面整张表，不是某一行。 */
