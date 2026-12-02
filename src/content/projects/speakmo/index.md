@@ -1,0 +1,110 @@
+---
+title: Speakmo — Store Listing
+year: '2026'
+categories: ['Graphic', 'Brand']
+featured: false
+order: 4
+status: RELEASED
+summary: Seven store screens for a voice app, live on the App Store and Google Play — one system, re-cut for both specs.
+
+meta:
+  date: 2026.10 – 2026.11
+  dimension: iPhone 6.9" 1320 × 2868 · Play 1080 × 1920
+  media: Store listing design, Illustrator
+  client: Speakmo, Inc · San Francisco
+  credited: Social Media & Content Intern
+
+# 这两条是这一页最硬的东西：图不是提案，是正在卖这个 app 的那一套。
+# 地址都实际请求过 —— App Store 走 iTunes lookup API（id 6756941299，
+# 开发者 Speakmo, Inc），Play 的包名 io.speakmo.app 取自商店搜索页。
+releasedOn:
+  - label: App Store
+    href: https://apps.apple.com/us/app/speakmo/id6756941299
+  - label: Google Play
+    href: https://play.google.com/store/apps/details?id=io.speakmo.app
+
+# 素材整套长在紫黑渐变上。摊在暖白纸上，十四张每张都留一圈边，
+# 整页变成一叠卡片；暗底上它们连成一片，才读得出这是一套。
+# C 节那两张商店页是白的 —— 白图在暗底上会变成亮方块，
+# 所以单独给它们一条纸带，这正是 .paper 的用处。
+ground: dark
+surface: merge
+
+gallery:
+  - image: ./hero-01.png
+    alt: Speakmo — Google Play feature graphic
+
+cover: ./card.jpg
+coverAlt: Speakmo store screen — "Audio and video micropodcasts"
+draft: false
+---
+
+## A — SEVEN SCREENS
+
+A fixed frame: eyebrow, one headline with a single word in the yellow block, device
+below. The app's own dark UI does the rest of the work, so the purple never competes
+with the screen it is holding.
+
+<!-- auto:skip -->
+<div class="lane">
+
+![App Store screen 01 — Audio and video micropodcasts](./a-ios-01.png)
+
+![App Store screen 02 — Your micropodcast, your way](./a-ios-02.png)
+
+![App Store screen 03](./a-ios-03.png)
+
+![App Store screen 04 — Engage with your voice](./a-ios-04.png)
+
+![App Store screen 05 — Every word lights up](./a-ios-05.png)
+
+![App Store screen 06 — Style it in seconds](./a-ios-06.png)
+
+![App Store screen 07 — Shareable videos, post anywhere](./a-ios-07.png)
+
+</div>
+
+## B — THE SAME SYSTEM AT THE OTHER SPEC
+
+Play wants 1080 × 1920 — shorter than Apple's 6.9". Not a rescale: the headline
+re-breaks and the device moves up, so the yellow block keeps its weight against a
+frame that lost a fifth of its height.
+
+<!-- auto:skip -->
+<div class="lane">
+
+![Play screen 01](./b-play-01.png)
+
+![Play screen 02](./b-play-02.png)
+
+![Play screen 03](./b-play-03.png)
+
+![Play screen 04](./b-play-04.png)
+
+![Play screen 05](./b-play-05.png)
+
+![Play screen 06](./b-play-06.png)
+
+![Play screen 07](./b-play-07.png)
+
+</div>
+
+## C — AS SHIPPED
+
+<!-- 两张商店页都是白底，不能上暗底 —— 给它们一条通栏纸带。 -->
+<!-- auto:skip -->
+<div class="paper">
+
+<div class="solo">
+
+![The App Store listing, live](./c-store-ios.png)
+
+</div>
+
+<div class="solo">
+
+![The Google Play listing, live](./c-store-play.png)
+
+</div>
+
+</div>
