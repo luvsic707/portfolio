@@ -113,8 +113,17 @@ const experience = [
     at: 'Speakmo, voice-based social app · San Francisco (remote)',
     note: 'Six pieces of organic content a week for TikTok and Instagram, with hooks and formats tested against watch time and reported twice weekly. Within a month of the first post, a later one landed roughly 6x the views. Also QA the app flows, report bugs straight to the founder, and make the App Store listing visuals.',
     /* 这条没有作品集页面，但她运营的那个号就是这份工作的成品本身 ——
-       读到这一行的人下一步想看的就是它。 */
-    social: [{ label: 'TikTok', href: 'https://www.tiktok.com/@realvoiceclips' }],
+       读到这一行的人下一步想看的就是它。
+       两家商店的 listing 图也是她做的，所以一并挂上：那是六张已经发出去的
+       成品，点进去就能看，比写一句「contribute to App Store listing visuals」
+       硬得多。App Store 的地址来自 iTunes lookup API（id 6756941299，
+       开发者 Speakmo, Inc），Play 的包名 io.speakmo.app 是从商店搜索页取的，
+       两条都实际请求过。 */
+    social: [
+      { label: 'TikTok', href: 'https://www.tiktok.com/@realvoiceclips' },
+      { label: 'App Store', href: 'https://apps.apple.com/us/app/speakmo/id6756941299' },
+      { label: 'Google Play', href: 'https://play.google.com/store/apps/details?id=io.speakmo.app' },
+    ],
   },
   {
     year: '2025 — 2026',
