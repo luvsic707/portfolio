@@ -13,7 +13,9 @@ const name = 'Jane Pu · 濮若菁';
    原来写的是 Interdisciplinary Visual Artist —— 跨度是真的，但求职这一页
    第一行要回答的是「你是干什么的」，而她现在投的是 design / marketing。
    跨度不丢，挪到下面第二段讲，那里才是它该在的位置。 */
-const role = 'Brand Designer & Marketer';
+/* 2026-12-06 新简历把定位从 Brand Designer & Marketer 放宽成这个 ——
+   她现在同时在跑两家的内容，不只做品牌识别。 */
+const role = 'Multidisciplinary Designer & Digital Marketer';
 const city = 'TORONTO, ON';
 
 /* 技能分组照简历走：Brand & Identity / Marketing & Content / Tools。
@@ -28,21 +30,30 @@ const city = 'TORONTO, ON';
    简历上没有它。那组是真的差异点，想要的话随时加回来。 */
 const skills = [
   {
-    label: 'Brand & Identity',
+    /* 2026-12-06：这组从 Brand & Identity 改名成 Design & Multimedia，
+       跟新简历走 —— 她加了 UI 和动态图形／视频剪辑，原来那个名字装不下。 */
+    label: 'Design & Multimedia',
     items: [
       'Brand & Visual Identity Systems',
       'Packaging Design',
       'Typography & Layout',
       'Illustration',
+      'UI Design',
+      'Motion Graphics',
+      'Video Editing',
     ],
   },
   {
     label: 'Marketing & Content',
     items: [
       'Brand Strategy & Positioning',
+      'Social Strategy',
+      'Content Production',
       'Campaign & Launch Communication',
       'Art Direction',
       'Social Media Management',
+      'Community Management',
+      'KPI Analysis',
       'Creative Testing',
       'PR & Event Marketing',
     ],
@@ -109,7 +120,7 @@ const experience = [
   },
   {
     year: '2026 —',
-    role: 'Social Media & Content Intern',
+    role: 'Digital Marketing Intern',
     at: 'Speakmo, voice-based social app · San Francisco (remote)',
     href: '/work/speakmo/',
     note: 'Six pieces of organic content a week for TikTok and Instagram, with hooks and formats tested against watch time and reported twice weekly. Within a month of the first post, a later one landed roughly 6x the views. Also QA the app flows, report bugs straight to the founder, and make the App Store listing visuals.',
@@ -127,7 +138,7 @@ const experience = [
   },
   {
     year: '2025 — 2026',
-    role: 'Design Lead, Branding & Visual Identity (Contract)',
+    role: 'Brand Designer (Contract)',
     at: 'Nuo-Oxygen (NUO2), premium craft rice-wine label · Vancouver',
     href: '/work/nuo2/',
     note: 'Repositioned a premium craft beverage from consumer research to retail launch, placing the range in 2 Beijing locations including a counter at Parkview Green. Wrote the strategy deck, built the identity system — logotype, typography, colour, illustration — and applied it across a 7-flavour, 8-SKU range plus gift sets, apparel and retail banners. The illustration came off a generative pipeline I art-directed: collage language, palette and bottle crop locked first, every output colour-matched into one print-ready series.',
@@ -284,8 +295,8 @@ const revised = new Date().toISOString().slice(0, 10);
                一张商业发行单曲的署名。这一页第一眼也该是这些。 -->
           <div class="id-about">
             <p class="lede">
-              I'm a brand designer and marketer in Toronto, finishing a Master of Digital
-              Media at Northeastern. I've built two complete visual identity systems from
+              I'm a multidisciplinary designer and digital marketer in Toronto, finishing a
+              Master of Digital Media at Northeastern. I've built two complete visual identity systems from
               research through production — one onto retail shelves in Beijing, one across
               a company's 30th anniversary — lifted brand recognition 30%, grew audience
               reach 20%, and hold credited artwork on a commercially released single.

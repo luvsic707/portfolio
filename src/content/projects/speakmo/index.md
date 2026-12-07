@@ -30,9 +30,14 @@ releasedOn:
 ground: dark
 surface: merge
 
+# 首图原先直接用 Play 的 feature banner —— 它是 1024×500 的小横幅，
+# 而首图栏是满屏 100vh 的 cover，等于把它放大三倍再裁掉两边，糊且构图不对。
+# 现在这张是用 1320×2868 的原始导出拼的 3200×2000：三屏并排，缩小不放大，
+# 主视觉那张摆正中 —— 手机上 cover 只剩中间一条，正好完整露出它。
+# banner 本身没丢，挪到 D 节按原尺寸展示。
 gallery:
   - image: ./hero-01.png
-    alt: Speakmo — Google Play feature graphic
+    alt: Speakmo — three App Store screens from the shipped set
 
 cover: ./card.jpg
 coverAlt: Speakmo store screen — "Audio and video micropodcasts"
@@ -106,5 +111,18 @@ frame that lost a fifth of its height.
 ![The Google Play listing, live](./c-store-play.png)
 
 </div>
+
+</div>
+
+## D — THE FEATURE BANNER
+
+Play's one landscape slot, 1024 × 500. The same headline and yellow block, but there is
+no device to hold — so the content tiles carry the frame instead.
+
+<!-- 1024×500 的东西就按 1024×500 看，别拉大。 -->
+<!-- auto:skip -->
+<div class="solo">
+
+![Speakmo — Google Play feature graphic](./d-feature.png)
 
 </div>
