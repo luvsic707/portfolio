@@ -2,8 +2,8 @@
 title: Between Selves — Flowing Through Identities
 year: '2026'
 categories: ['Illustration', 'Graphic']
-featured: true
-order: 3
+featured: false
+order: 5
 status: SHOWN
 summary: A five-hour interactive exhibition on fluid identity in Melbourne — work on the walls, a passport people filled in themselves, and thirty-five henna designs drawn onto whoever sat down.
 

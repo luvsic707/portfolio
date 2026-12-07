@@ -15,7 +15,7 @@ const name = 'Jane Pu · 濮若菁';
    跨度不丢，挪到下面第二段讲，那里才是它该在的位置。 */
 /* 2026-12-06 新简历把定位从 Brand Designer & Marketer 放宽成这个 ——
    她现在同时在跑两家的内容，不只做品牌识别。 */
-const role = 'Multidisciplinary Designer & Digital Marketer';
+const role = 'Multidisciplinary Designer & Creative Marketer';
 const city = 'TORONTO, ON';
 
 /* 技能分组照简历走：Brand & Identity / Marketing & Content / Tools。
@@ -298,8 +298,9 @@ const revised = new Date().toISOString().slice(0, 10);
                一张商业发行单曲的署名。这一页第一眼也该是这些。 -->
           <div class="id-about">
             <p class="lede">
-              I'm a multidisciplinary designer and digital marketer in Toronto, finishing a
-              Master of Digital Media at Northeastern. I've built two complete visual identity systems from
+              I'm Jane Pu, also known as Red Thread — a multidisciplinary designer and
+              creative marketer in Toronto, with a Master of Digital Media from
+              Northeastern. I've built two complete visual identity systems from
               research through production — one onto retail shelves in Beijing, one across
               a company's 30th anniversary — lifted brand recognition 30%, grew audience
               reach 20%, and hold credited artwork on a commercially released single.
@@ -343,6 +344,12 @@ const revised = new Date().toISOString().slice(0, 10);
             <div>
               <dt>Languages</dt>
               <dd>{languages.join(' · ')}</dd>
+            </div>
+            <!-- 这一页就是给招聘的人看的，简历必须在元信息带里能直接拿走，
+                 不该只藏在页脚。 -->
+            <div>
+              <dt>Résumé</dt>
+              <dd><a href="/Jane-Pu-Resume.pdf">Download PDF ↓</a></dd>
             </div>
             <div>
               <dt>Contact</dt>

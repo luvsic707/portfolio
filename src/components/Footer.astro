@@ -14,6 +14,11 @@ const email = 'janepucreative@gmail.com';
 /* 社交链接 —— 加一行就多一个，删一行就少一个 */
 const links = [
   { label: 'EMAIL',     href: `mailto:${email}` },
+  /* 简历排第二，紧跟邮箱 —— 招聘的人看完作品集，下一步不是翻 IG，
+     是要简历。站上原来根本没有这个文件，只能靠他们自己来信要。
+     放在 public/ 根目录：地址稳定、能直接发给人，也不走 Astro 的资源
+     哈希（哈希会在每次重新构建时变，发出去的链接就死了）。 */
+  { label: 'RESUME',    href: '/Jane-Pu-Resume.pdf' },
   { label: 'INSTAGRAM', href: 'https://www.instagram.com/luvsic707/' },
   /* 求职站上这条不能少 —— 加拿大这边 HR 看完作品集第一件事就是翻 LinkedIn。
      地址取自 Master Resume 里那个超链接，不是我编的。

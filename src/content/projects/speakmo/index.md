@@ -2,8 +2,8 @@
 title: Speakmo — Store Listing
 year: '2026'
 categories: ['Graphic', 'Brand']
-featured: false
-order: 4
+featured: true
+order: 2
 status: RELEASED
 summary: Seven store screens for a voice app, live on the App Store and Google Play — one system, re-cut for both specs.
 

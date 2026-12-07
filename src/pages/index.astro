@@ -21,7 +21,15 @@ const featured = all.filter((p) => p.data.featured).slice(0, 4);
 const shareImage = featured[0]?.data.cover?.src ?? all[0]?.data.cover?.src;
 ---
 
-<Base image={shareImage}>
+<!-- 首页原来不传 title/description，吃 Base 的默认值
+     「Red Thread — Multidisciplinary Artist & Designer」——
+     搜索结果和分享卡片上第一个词是 Artist，而她投的是设计和市场岗。
+     法定名字也要在 title 里：招聘的人拿着简历搜 Jane Pu。 -->
+<Base
+  title="Jane Pu / Red Thread — Designer & Creative Marketer | Toronto"
+  description="Toronto-based multidisciplinary designer and creative marketer. Brand identity, packaging, digital campaigns and multimedia — from research to production."
+  image={shareImage}
+>
 
   <!-- ==================== 首屏：观察窗 ==================== -->
   <section class="hero">
@@ -55,14 +63,25 @@ const shareImage = featured[0]?.data.cover?.src ?? all[0]?.data.cover?.src;
          这样源码和读屏器拿到的是完整的句子，不是空壳。 -->
     <div class="wrap hero-inner">
       <div class="term" data-term>
-        <p class="t-line t-dim" data-line><span class="t-mark">&gt;</span> MULTIDISCIPLINARY ARTIST &amp; DESIGNER &middot; TORONTO</p>
+        <!-- 2026-12 改定位。原来是「I'm Red Thread. I design, paint, tattoo,
+             and make games.」+「a multi-hyphenate by passion」——
+             那是性格，不是职业。拿到简历的人在这一屏要能答出四件事：
+             你是谁、你做什么、你能带来什么、你在哪。
+
+             法定名字放进 h1：简历署 Jane Pu，站上只有 Red Thread，
+             招聘的人搜不到同一个人。两个名字必须在同一行里绑定。
+
+             画画／纹身／做游戏没有删，降到下面那条暗行 ——
+             它仍然看得见，但不再是第一句。 -->
+        <p class="t-line t-dim" data-line><span class="t-mark">&gt;</span> MULTIDISCIPLINARY DESIGNER &amp; CREATIVE MARKETER &middot; TORONTO</p>
 
         <h1 class="t-h">
-          <span class="t-line" data-line><span class="t-mark">&gt;</span> I&rsquo;m <span class="hl">Red&nbsp;Thread</span>.</span>
-          <span class="t-line" data-line><span class="t-mark">&gt;</span> I design, paint, tattoo, and make games.</span>
+          <span class="t-line" data-line><span class="t-mark">&gt;</span> I&rsquo;m Jane&nbsp;Pu &mdash; <span class="hl">Red&nbsp;Thread</span>.</span>
+          <span class="t-line" data-line><span class="t-mark">&gt;</span> I build brands, and the campaigns that launch them.</span>
         </h1>
 
-        <p class="t-line t-dim" data-line>____&gt; a multi-hyphenate by passion</p>
+        <p class="t-line t-dim" data-line>____&gt; from the first research call to the file that goes to print</p>
+        <p class="t-line t-dim" data-line>____&gt; I also paint, tattoo, and make games</p>
 
         <!-- 触屏没有悬停，「移动光标」这句在手机上是假的。
              两句都写进来，用 CSS 按输入方式留一句。 -->
