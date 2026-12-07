@@ -12,7 +12,8 @@ meta:
   dimension: iPhone 6.9" 1320 × 2868 · Play 1080 × 1920
   media: Store listing design, Illustrator
   client: Speakmo, Inc · San Francisco
-  credited: Social Media & Content Intern
+  role: Digital Marketing Intern
+  outcome: Live on the App Store and Google Play
 
 # 这两条是这一页最硬的东西：图不是提案，是正在卖这个 app 的那一套。
 # 地址都实际请求过 —— App Store 走 iTunes lookup API（id 6756941299，

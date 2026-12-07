@@ -11,7 +11,7 @@ meta:
   date: 2024.01 – 2024.08
   client: Zenith Construction Engineering Management Co., Ltd · Chengdu
   scope: Identity System, Brand Manual, Applications
-  credited: Brand Designer & Creative Coordinator
+  role: Brand Designer & Creative Coordinator
   outcome: 30% lift in brand recognition among clients
 
 ground: paper

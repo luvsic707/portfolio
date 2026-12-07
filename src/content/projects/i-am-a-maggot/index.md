@@ -12,7 +12,8 @@ meta:
   dimension: 3000 × 3000 · Canvas 1080 × 1920
   media: Ink, Photoshop, Motion
   label: Trendsetter Media
-  credited: Graphic Designer — 红线 Red_thread
+  role: Graphic Designer — 红线 Red_thread
+  outcome: Released on Spotify, NetEase Cloud Music and all major platforms
 
 # 分享链接上的追踪参数都清掉了：
 # 网易云原链带 &userid=343440906（蒲若菁的账号 ID，没必要挂在公开页上），

@@ -12,6 +12,9 @@ meta:
   dimension: 250ml · 7 flavours
   media: Visual Identity, Packaging, Illustration, Apparel
   client: Nuo-O₂ Rice Wine · Guiyang
+  role: Brand Designer (Contract)
+  scope: Research, Strategy, Identity, Packaging, Guidelines
+  outcome: Rolled out to 2 premium Beijing retailers, including Parkview Green
 
 # 品牌自己的小红书号 —— 七个口味的推广贴、新春限定、招募店铺主理人都在上面，
 # 是这个项目「上市之后」的那一半，简历里「线上数字营销」那句说的就是它。
