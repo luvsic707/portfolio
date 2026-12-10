@@ -380,17 +380,17 @@ const shareImage = featured[0]?.data.cover?.src ?? all[0]?.data.cover?.src;
   }
 
 
-  /* 这一块整体靠 bottom 钉住，所以往里加东西是往上长的，
-     线垂下来的那一段不会被首屏的下边切掉。 */
+  /* 首屏下边到这里只剩 2rem，而且 .hero 是 overflow:hidden —— 线再长
+     就被切了。所以线不进文档流（absolute），字还钉在原来那个位置，
+     线是从字底下多出来的东西，不会把字顶上去。 */
   .hero-cue {
     position: absolute;
     z-index: 6;
     left: var(--gutter);
-    bottom: 2rem;
-    display: inline-flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.75em;
+    bottom: 2.4rem;
+    display: inline-block;
+    /* 去掉行高留白，字底和线头之间才接得上 */
+    line-height: 1;
     /* 原来是 --ink-faint，在纸色上基本看不见 */
     color: var(--ink-soft);
     letter-spacing: 0.18em;
@@ -401,21 +401,18 @@ const shareImage = featured[0]?.data.cover?.src ?? all[0]?.data.cover?.src;
 
   /* 线 —— 上端接着字，往下越来越红再化掉，像一根垂下去的线头 */
   .cue-thread {
-    position: relative;
-    display: block;
+    position: absolute;
+    top: calc(100% + 0.45em);
+    left: 0.12em;
     width: 1px;
-    height: 2.75rem;
-    margin-left: 0.1em;
+    height: 1.7rem;
     background: linear-gradient(
       to bottom,
       var(--line-strong) 0%,
-      color-mix(in srgb, var(--red) 60%, transparent) 50%,
+      color-mix(in srgb, var(--red) 60%, transparent) 55%,
       transparent 100%
     );
-    transition: height 0.35s var(--ease);
   }
-
-  .hero-cue:hover .cue-thread { height: 3.6rem; }
 
   /* 珠子 —— 沿着线往下坠，坠到头化掉再来一次 */
   .cue-bead {
@@ -434,18 +431,18 @@ const shareImage = featured[0]?.data.cover?.src ?? all[0]?.data.cover?.src;
     0%   { transform: translateY(-3px) scale(0.3); opacity: 0; }
     14%  { transform: translateY(0) scale(1);      opacity: 1; }
     72%  { opacity: 1; }
-    100% { transform: translateY(2.75rem) scale(0.5); opacity: 0; }
+    100% { transform: translateY(1.7rem) scale(0.5); opacity: 0; }
   }
 
-  /* 停了五秒还没往下 —— 加重一次：字变红，珠子连着坠得更密 */
+  /* 悬停和「催一下」都只改颜色和节奏，不改长度 ——
+     下面只剩几个像素的余量，一拉长就撞到首屏的下边。 */
+  .hero-cue:hover .cue-bead { animation-duration: 1.5s; }
+
   .hero-cue.is-nudge { color: var(--red); }
   .hero-cue.is-nudge .cue-bead { animation-duration: 1.25s; }
-  .hero-cue.is-nudge .cue-thread { height: 3.6rem; }
 
   @media (prefers-reduced-motion: reduce) {
     .cue-bead { animation: none; opacity: 1; }
-    .cue-thread,
-    .hero-cue.is-nudge .cue-thread { transition: none; }
   }
 
   @media (max-width: 640px) {
