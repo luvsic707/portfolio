@@ -1,16 +1,21 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
-/* 分类 —— 沿用你原来网站的筛选项。
-   要加新分类，在这里加一行，全站的筛选器会自动出现。 */
+/* 分类 —— 要加新分类，在这里加一行，全站的筛选器会自动出现。
+
+   这里的顺序就是 /work 筛选条的顺序，不是随便排的。看这一页的是
+   marketing 的招聘方，他们从左往右读，前三个决定他们觉得你是干什么的：
+   Brand（定位和体系）→ Graphic（日常产出量）→ Game（互动内容）。
+   后面按对这类岗位的相关度递减：Animation 是社媒视频，Illustration 是
+   原创素材能力，AR/VR 是加分项，Tattoo 最私人，排最后。 */
 export const CATEGORIES = [
   'Brand',
-  'Illustration',
-  'Tattoo',
-  'Game',
   'Graphic',
-  'AR/VR',
+  'Game',
   'Animation',
+  'Illustration',
+  'AR/VR',
+  'Tattoo',
 ] as const;
 
 export type Category = (typeof CATEGORIES)[number];

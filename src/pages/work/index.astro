@@ -33,19 +33,27 @@ const active = CATEGORIES.filter((c) => counts[c] > 0);
     </div>
   </section>
 
+  {/* 这一条原先只是一排浅灰小字，没人看得出能点。
+      加了"FILTER BY"的抬头 + 实心按钮样式，它才读起来像控件而不是元数据。 */}
   <section class="filters" data-filters>
     <div class="wrap filter-row">
-      <button class="chip mono is-on" data-cat="*">
-        <span class="chip-glyph">▤</span>ALL
-        <span class="chip-n">{projects.length}</span>
-      </button>
+      <p class="filter-lead mono">
+        Filter by<span class="lead-arrow" aria-hidden="true">→</span>
+      </p>
 
-      {active.map((c) => (
-        <button class="chip mono" data-cat={c}>
-          {c.toUpperCase()}
-          <span class="chip-n">{counts[c]}</span>
+      <div class="chips" role="group" aria-label="Filter projects by category">
+        <button class="chip mono is-on" data-cat="*" aria-pressed="true">
+          <span class="chip-glyph" aria-hidden="true">▤</span>ALL
+          <span class="chip-n">{projects.length}</span>
         </button>
-      ))}
+
+        {active.map((c) => (
+          <button class="chip mono" data-cat={c} aria-pressed="false">
+            {c.toUpperCase()}
+            <span class="chip-n">{counts[c]}</span>
+          </button>
+        ))}
+      </div>
     </div>
   </section>
 
@@ -97,7 +105,11 @@ const active = CATEGORIES.filter((c) => counts[c] > 0);
 
     for (const chip of chips) {
       chip.addEventListener('click', () => {
-        chips.forEach((c) => c.classList.toggle('is-on', c === chip));
+        chips.forEach((c) => {
+          const on = c === chip;
+          c.classList.toggle('is-on', on);
+          c.setAttribute('aria-pressed', String(on));
+        });
         apply(chip.dataset.cat ?? '*');
       });
     }
@@ -144,22 +156,55 @@ const active = CATEGORIES.filter((c) => counts[c] > 0);
     /* --nav-h 由 Nav.astro 实测写入；JS 没跑起来时退回一个接近的值 */
     top: var(--nav-h, 3.4rem);
     z-index: 20;
-    background: color-mix(in srgb, var(--paper) 92%, transparent);
+    background: color-mix(in srgb, var(--paper) 94%, transparent);
     backdrop-filter: blur(8px);
-    border-block: 1px solid var(--line);
+    /* 下边那道实线是这一条和作品之间的分隔 —— 加重一点，
+       这一条才站得住，不然它会被读成标题的附属小字。 */
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line-strong);
   }
 
   .filter-row {
     display: flex;
+    /* 换行成两排时，抬头要跟第一排齐，不是跟整块居中 */
+    align-items: baseline;
+    gap: 0.9rem;
+    padding-block: 0.85rem;
+  }
+
+  /* 抬头 —— 没有这四个字，整条就只是一排灰标签，没人知道能点。 */
+  .filter-lead {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    color: var(--ink-soft);
+    letter-spacing: 0.14em;
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+  }
+
+  .lead-arrow { color: var(--red); }
+
+  .chips {
+    display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
-    padding-block: 0.7rem;
+    /* flex 子项默认 min-width:auto，不加这行它宁可溢出也不换行 */
+    min-width: 0;
   }
 
   /* 窄屏上七个筛选会折成三行，吸顶时能吃掉三分之一个屏。
-     改成单行横滑，跟原生 App 的 chip 一样。 */
+     改成单行横滑，跟原生 App 的 chip 一样；抬头退到上面单独一行。 */
   @media (max-width: 720px) {
     .filter-row {
+      display: block;
+      padding-block: 0.7rem 0.75rem;
+    }
+
+    .filter-lead { margin-bottom: 0.5rem; }
+
+    .chips {
       flex-wrap: nowrap;
       overflow-x: auto;
       overscroll-behavior-x: contain;
@@ -170,7 +215,7 @@ const active = CATEGORIES.filter((c) => counts[c] > 0);
       scroll-padding-inline: var(--gutter);
     }
 
-    .filter-row::-webkit-scrollbar { display: none; }
+    .chips::-webkit-scrollbar { display: none; }
 
     .chip {
       flex: none;
@@ -182,17 +227,21 @@ const active = CATEGORIES.filter((c) => counts[c] > 0);
     display: inline-flex;
     align-items: center;
     gap: 0.45em;
-    padding: 0.32em 0.7em;
-    border: 1px solid var(--line);
-    color: var(--ink-faint);
+    /* 原先 0.32em/0.7em + 0.6875rem 灰字，小得像脚注。
+       放大到能看出是按钮，同时还留在 mono 小字的调子里。 */
+    padding: 0.45em 0.85em;
+    border: 1px solid var(--line-strong);
+    background: var(--paper-raised);
+    color: var(--ink-soft);
     letter-spacing: 0.1em;
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
+    cursor: pointer;
     transition: border-color 0.2s var(--ease), color 0.2s var(--ease),
                 background 0.2s var(--ease);
   }
 
   .chip:hover {
-    border-color: var(--line-strong);
+    border-color: var(--ink);
     color: var(--ink);
   }
 
