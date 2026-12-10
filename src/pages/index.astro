@@ -380,16 +380,17 @@ const shareImage = featured[0]?.data.cover?.src ?? all[0]?.data.cover?.src;
   }
 
 
-  /* 首屏下边到这里只剩 2rem，而且 .hero 是 overflow:hidden —— 线再长
-     就被切了。所以线不进文档流（absolute），字还钉在原来那个位置，
-     线是从字底下多出来的东西，不会把字顶上去。 */
+  /* 字和线并排，跟原来「SCROLL ↓」是同一个排法 —— 只是把那个箭头
+     换成一根竖着的线，珠子在线上往下坠。线和字垂直居中对齐，
+     所以字基本还在原来的位置，不会被顶起来。 */
   .hero-cue {
     position: absolute;
     z-index: 6;
     left: var(--gutter);
-    bottom: 2.4rem;
-    display: inline-block;
-    /* 去掉行高留白，字底和线头之间才接得上 */
+    bottom: 2rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85em;
     line-height: 1;
     /* 原来是 --ink-faint，在纸色上基本看不见 */
     color: var(--ink-soft);
@@ -399,17 +400,17 @@ const shareImage = featured[0]?.data.cover?.src ?? all[0]?.data.cover?.src;
 
   .hero-cue:hover { color: var(--red); }
 
-  /* 线 —— 上端接着字，往下越来越红再化掉，像一根垂下去的线头 */
+  /* 线 —— 两头都化开，不然紧挨着字会像一根被切断的棍子 */
   .cue-thread {
-    position: absolute;
-    top: calc(100% + 0.45em);
-    left: 0.12em;
+    position: relative;
+    display: block;
     width: 1px;
-    height: 1.7rem;
+    height: 1.75rem;
     background: linear-gradient(
       to bottom,
-      var(--line-strong) 0%,
-      color-mix(in srgb, var(--red) 60%, transparent) 55%,
+      transparent 0%,
+      var(--line-strong) 20%,
+      color-mix(in srgb, var(--red) 65%, transparent) 72%,
       transparent 100%
     );
   }
@@ -428,14 +429,13 @@ const shareImage = featured[0]?.data.cover?.src ?? all[0]?.data.cover?.src;
   }
 
   @keyframes bead-fall {
-    0%   { transform: translateY(-3px) scale(0.3); opacity: 0; }
-    14%  { transform: translateY(0) scale(1);      opacity: 1; }
-    72%  { opacity: 1; }
-    100% { transform: translateY(1.7rem) scale(0.5); opacity: 0; }
+    0%   { transform: translateY(0) scale(0.3);    opacity: 0; }
+    16%  { transform: translateY(0.2rem) scale(1); opacity: 1; }
+    74%  { opacity: 1; }
+    100% { transform: translateY(1.75rem) scale(0.5); opacity: 0; }
   }
 
-  /* 悬停和「催一下」都只改颜色和节奏，不改长度 ——
-     下面只剩几个像素的余量，一拉长就撞到首屏的下边。 */
+  /* 悬停和「催一下」只改颜色和节奏，不改长度 */
   .hero-cue:hover .cue-bead { animation-duration: 1.5s; }
 
   .hero-cue.is-nudge { color: var(--red); }
