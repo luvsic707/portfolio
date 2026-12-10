@@ -92,8 +92,13 @@ const shareImage = featured[0]?.data.cover?.src ?? all[0]?.data.cover?.src;
 
     <pre class="telemetry" data-telemetry aria-hidden="true"></pre>
 
-    <a href="#work" class="hero-cue mono" aria-label="Scroll to work">
-      SCROLL <span class="cue-arrow">↓</span>
+    <!-- 原来是「SCROLL ↓」，灰字加一个上下浮动的箭头，没人注意到。
+         现在改成一根垂下来的红线 —— 网站就叫 Red Thread，这根线本来
+         就该是它自己的东西 —— 线上有一颗珠子反复往下坠，方向和动作
+         都在说「往下」。闲置五秒没动静会加重一次，那是「引诱」那一下。 -->
+    <a href="#work" class="hero-cue mono" data-cue aria-label="Scroll to work">
+      <span class="cue-word">SCROLL</span>
+      <span class="cue-thread" aria-hidden="true"><i class="cue-bead"></i></span>
     </a>
   </section>
 
@@ -171,6 +176,25 @@ const shareImage = featured[0]?.data.cover?.src ?? all[0]?.data.cover?.src;
   if (spec && veil && glass && tool) initVascularWindow(spec, veil, glass, tool, tel);
 
   typeTerminal(document.querySelector('[data-term]'));
+
+  /* 往下滚的提示：五秒没动静就加重一次，动了就彻底不再加重。
+     只催一次 —— 一直闪的东西会从「提示」变成「烦」。 */
+  const cue = document.querySelector<HTMLElement>('[data-cue]');
+  if (cue && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const nudge = window.setTimeout(() => cue.classList.add('is-nudge'), 5000);
+
+    const settle = () => {
+      clearTimeout(nudge);
+      cue.classList.remove('is-nudge');
+      window.removeEventListener('scroll', settle);
+      window.removeEventListener('wheel', settle);
+      window.removeEventListener('touchmove', settle);
+    };
+
+    window.addEventListener('scroll', settle, { passive: true, once: true });
+    window.addEventListener('wheel', settle, { passive: true, once: true });
+    window.addEventListener('touchmove', settle, { passive: true, once: true });
+  }
 </script>
 
 <style>
@@ -356,29 +380,72 @@ const shareImage = featured[0]?.data.cover?.src ?? all[0]?.data.cover?.src;
   }
 
 
+  /* 这一块整体靠 bottom 钉住，所以往里加东西是往上长的，
+     线垂下来的那一段不会被首屏的下边切掉。 */
   .hero-cue {
     position: absolute;
     z-index: 6;
     left: var(--gutter);
     bottom: 2rem;
     display: inline-flex;
-    align-items: center;
-    gap: 0.6em;
-    color: var(--ink-faint);
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75em;
+    /* 原来是 --ink-faint，在纸色上基本看不见 */
+    color: var(--ink-soft);
     letter-spacing: 0.18em;
     transition: color 0.25s var(--ease);
   }
 
   .hero-cue:hover { color: var(--red); }
 
-  .cue-arrow {
-    display: inline-block;
-    animation: bob 2.4s var(--ease) infinite;
+  /* 线 —— 上端接着字，往下越来越红再化掉，像一根垂下去的线头 */
+  .cue-thread {
+    position: relative;
+    display: block;
+    width: 1px;
+    height: 2.75rem;
+    margin-left: 0.1em;
+    background: linear-gradient(
+      to bottom,
+      var(--line-strong) 0%,
+      color-mix(in srgb, var(--red) 60%, transparent) 50%,
+      transparent 100%
+    );
+    transition: height 0.35s var(--ease);
   }
 
-  @keyframes bob {
-    0%, 100% { transform: translateY(0); opacity: 0.55; }
-    50%      { transform: translateY(5px); opacity: 1; }
+  .hero-cue:hover .cue-thread { height: 3.6rem; }
+
+  /* 珠子 —— 沿着线往下坠，坠到头化掉再来一次 */
+  .cue-bead {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 5px;
+    height: 5px;
+    margin-left: -2.5px;
+    border-radius: 50%;
+    background: var(--red);
+    animation: bead-fall 2.8s var(--ease) infinite;
+  }
+
+  @keyframes bead-fall {
+    0%   { transform: translateY(-3px) scale(0.3); opacity: 0; }
+    14%  { transform: translateY(0) scale(1);      opacity: 1; }
+    72%  { opacity: 1; }
+    100% { transform: translateY(2.75rem) scale(0.5); opacity: 0; }
+  }
+
+  /* 停了五秒还没往下 —— 加重一次：字变红，珠子连着坠得更密 */
+  .hero-cue.is-nudge { color: var(--red); }
+  .hero-cue.is-nudge .cue-bead { animation-duration: 1.25s; }
+  .hero-cue.is-nudge .cue-thread { height: 3.6rem; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cue-bead { animation: none; opacity: 1; }
+    .cue-thread,
+    .hero-cue.is-nudge .cue-thread { transition: none; }
   }
 
   @media (max-width: 640px) {
