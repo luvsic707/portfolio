@@ -5,16 +5,29 @@
 
 ---
 
-## 现状（2026-08-27 实测）
+## 现状（2026-12-11 实测，whois + dig）
 
 | 项目 | 情况 |
 |---|---|
 | 注册商 | eNom（Cargo 的域名渠道商） |
 | DNS | `ns1.cargo.site` / `ns2.cargo.site` |
-| 当前指向 | `3.234.189.133` / `3.215.100.79`（Cargo 的服务器） |
+| `www` 指向 | `redthreadrehab.pages.dev` —— **新站，Cloudflare Pages** |
+| 裸域指向 | `3.234.189.133` / `3.215.100.79` —— **还在 Cargo**，由它 301 到 `www` |
 | 注册日 | 2025-11-14 |
-| **到期日** | **2026-11-14** |
-| 转移锁 | 开着（默认状态，转出前要解锁） |
+| **到期日** | **2027-11-14**（已续费，2026-11-17 自动续的） |
+| 转移锁 | **关着**（whois 里没有 `clientTransferProhibited`，现在就能转出） |
+
+### ⚠️ 裸域还捏在 Cargo 手里
+
+`www.redthreadcreative.me` 走的是 Cloudflare Pages，和 Cargo 没关系了。
+但**不带 www 的那个**还解析到 Cargo 的服务器，靠它发一条 301 跳到 www。
+
+也就是说：**退订 Cargo，裸域就 404**，带 www 的照常。名片、简历、
+邮件签名上十有八九写的是不带 www 的那个。
+
+要断干净，得把裸域也挪过来 —— 最省事的办法是把域名转到 Cloudflare
+Registrar，DNS 一起接管，裸域直接 CNAME 到 Pages（Cloudflare 支持
+apex 的 CNAME 展平）。转移锁已经是开的，随时能办，见下面那一节。
 
 ### ⚠️ 动手之前先确认这一件事
 
@@ -100,20 +113,28 @@ DNS 传播一般几分钟到几小时。Vercel 会自动签发 HTTPS 证书。
 
 ## 可选但推荐：把域名转出来
 
-**为什么**：域名 2026-11-14 到期，而 `.me` 转移会**自动加一年**（到 2027-11-14）。
-等于转出的同时把续费办了，还不用付 Cargo 的溢价。而且以后不受 Cargo 牵制。
+**为什么**：现在真正的理由不是省钱，是**裸域**。它还解析在 Cargo 上，
+靠 Cargo 发 301 跳到 www（见开头那一节）。域名和 DNS 都搬到 Cloudflare
+之后，裸域可以直接指到 Pages，整条链路上就没有 Cargo 了。
 
-**推荐去处**：Cloudflare Registrar（按成本价，无加价）或 Porkbun。
+顺带的好处：`.me` 转移会**自动加一年**（现在到 2027-11-14，转完到
+2028-11-14），等于转出的同时把下一年的续费也办了。
+
+**推荐去处**：Cloudflare Registrar（按成本价，无加价）。域名和站点在
+同一家，裸域的 CNAME 展平是现成的。Porkbun 也行，但 DNS 得另外配。
 
 **步骤**：
 
-1. Cargo 后台：关闭转移锁（Transfer Lock / clientTransferProhibited）
-2. 索取 **EPP 码**（也叫 Auth Code / 授权码）
-3. 到新注册商发起「转入域名」，填域名 + EPP 码，付一年费用
+1. ~~关闭转移锁~~ —— 2026-12-11 查过，**锁已经是开的**，这步跳过
+2. Cargo 后台索取 **EPP 码**（也叫 Auth Code / 授权码）
+3. 到 Cloudflare 发起「转入域名」，填域名 + EPP 码，付一年费用
 4. 邮箱会收到确认信，点确认
 5. **等 5–7 天**
+6. 转完之后在 Cloudflare DNS 里：`www` 和裸域都 CNAME 到
+   `redthreadrehab.pages.dev`，并在 Pages 的 Custom domains 里把裸域也加上
 
 **注意**：别拖到临近 11 月 14 号才做，转移期间遇上到期会很麻烦。
+现在刚续过费，离到期还有快一年，正是动手的时候。
 
 ---
 
