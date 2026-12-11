@@ -37,11 +37,14 @@ const ogImage = image ? new URL(image, Astro.site) : undefined;
   <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
   <link rel="sitemap" href="/sitemap-index.xml" />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- 字体自己托管，@font-face 在 global.css 里。
+       正文那一档先抢跑 —— 它在 CSS 里排在后面，等 CSS 解完再去拉就晚了一跳。 -->
   <link
-    rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+    rel="preload"
+    as="font"
+    type="font/woff2"
+    href="/fonts/ibm-plex-mono-400-latin.woff2"
+    crossorigin
   />
 
   <meta property="og:title" content={title} />
