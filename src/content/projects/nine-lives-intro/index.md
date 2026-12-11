@@ -14,6 +14,7 @@ surface: merge
 ground: dark
 gallery:
   - video: /media/nine-lives-intro/hero-01.mp4
+    poster: ./hero-poster.jpg
     alt: Nine Lives to Ruin a Kingdom — Intro Animation — video 01
 cover: ./card.jpg
 ---

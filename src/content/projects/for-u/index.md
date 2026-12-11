@@ -16,6 +16,7 @@ links:
     href: https://github.com/luvsic707/memory2/tree/code/Assets/For_You
 gallery:
   - video: /media/for-u/hero-01.mp4
+    poster: ./hero-poster.jpg
     alt: For U — video 01
 cover: ./hero-poster.jpg
 ---

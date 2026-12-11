@@ -16,6 +16,7 @@ links:
 surface: merge
 gallery:
   - video: /media/contours-hidden-pain/hero-01.mp4
+    poster: ./hero-poster.jpg
     alt: Contours of Hidden Pain — video 01
 cover: ./card.webp
 ---

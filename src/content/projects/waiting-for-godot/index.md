@@ -12,6 +12,7 @@ meta:
 surface: merge
 gallery:
   - video: /media/waiting-for-godot/hero-01.mp4
+    poster: ./hero-poster.jpg
     alt: Waiting for Godot — video 01
 cover: ./card.jpg
 ---

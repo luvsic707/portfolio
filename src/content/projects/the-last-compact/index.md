@@ -17,6 +17,7 @@ links:
 surface: merge
 gallery:
   - video: /media/the-last-compact/hero-01.mp4
+    poster: ./hero-poster.jpg
     alt: The Last Compact — video 01
 cover: ./card.jpg
 ---

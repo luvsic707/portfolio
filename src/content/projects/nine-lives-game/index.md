@@ -19,6 +19,7 @@ surface: merge
 ground: dark
 gallery:
   - video: /media/nine-lives-game/hero-02.mp4
+    poster: ./hero-poster.jpg
     alt: Nine Lives to Ruin a Kingdom — Narrative Card Game — Unity build
 cover: ./card.webp
 ---

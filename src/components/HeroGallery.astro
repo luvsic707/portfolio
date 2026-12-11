@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 
 interface Slide {
   image?: ImageMetadata;
@@ -16,6 +16,17 @@ interface Props {
 
 const { slides, title, fit = 'cover' } = Astro.props;
 const hasVideo = slides.some((s) => s.video);
+
+/* 视频的占位帧也要过一遍图片优化。
+   它是开屏视频解完第一帧之前唯一看得见的东西 —— 也就是整站第一印象，
+   原图直接发是一百多 KB 的 jpg，压成 webp 只要三分之一。 */
+const posters = await Promise.all(
+  slides.map((s) =>
+    s.poster
+      ? getImage({ src: s.poster, width: 1600, format: 'webp', quality: 72 }).then((r) => r.src)
+      : undefined
+  )
+);
 ---
 
 <section
@@ -39,7 +50,7 @@ const hasVideo = slides.some((s) => s.video);
             class="fg"
             data-video
             src={s.video}
-            poster={s.poster?.src}
+            poster={posters[i]}
             muted
             playsinline
             preload={i === 0 ? 'auto' : 'none'}
