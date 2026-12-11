@@ -1,9 +1,24 @@
 ---
 /* 满宽跑带 —— 但它首先是一个索引，其次才是一条会动的带子。
-   第一版只会跑、只分割板块，看得见拿不到任何东西，所以重做：
-   带子里每一条都是链接，鼠标停上去整条暂停，悬停某一条就弹出
-   它的封面，点下去进项目页。首页除了那四件精选之外，这是唯一
-   一个能直接够到其余作品的地方。
+   第一版只会跑、只分割板块，看得见拿不到任何东西；第二版每条都成了
+   链接，但还是 11px 的灰字，一条发丝，没人注意得到。
+
+   参照 karinkiho.com：她那两条带子是整页最响的东西 —— 四十几号的粗字、
+   彩色图形当标点、上下各一条反着跑，把一段内容夹在中间。响和好玩都来自
+   这三件事。
+
+   照搬不行：这一站没有圆角、没有彩色胶囊，emoji 落在这张验尸纸上就是
+   另一个人的声音。所以只搬结构，三件事各自换成这边的说法 ——
+
+   响 = 字号。从 11px 提到两三十号，它变成这一页最大的字。
+   标点 = 卷宗号。她用红心黄钻，这边用 RT-NUO-001：同样的黑白节奏，
+          但每一个符号都在报一个真数，这站的装饰只有报数才留得下。
+   两条反向 = 保留。上面一条是作品，下面一条是分类加件数，点进去是
+          筛好的 /work —— 第二条也得能用，不能只是陪着动。
+
+   交互上比她多一件：带子和滚动绑在一起。你往下滚，它被拽着往前窜并且
+   微微倾斜；往回滚，它倒着走。停下来才匀速漂。手停在上面整条就停，
+   停在某一条上弹出它的封面。
 
    规矩和这一站其他地方一样 —— 没有框、没有圆角、没有阴影，
    边界只有上下两条 1px 线。 */
@@ -11,6 +26,8 @@
 export interface TickItem {
   label: string;
   href: string;
+  /* 卷宗号／件数之类的小字，排在标题前面当标点。没有就不排 */
+  code?: string;
   /* 有封面就带预览；没有就只是链接 */
   cover?: string;
 }
@@ -19,38 +36,44 @@ interface Props {
   items: TickItem[];
   /* 一圈跑完的秒数。越长越慢 —— 这是背景节奏，不是动画表演 */
   duration?: number;
-  /* 'rtl' 向左跑（默认），'ltr' 向右 —— 两条带子反向更像机器 */
+  /* 'rtl' 向左跑（默认），'ltr' 向右 —— 两条反向才像机器 */
   direction?: 'rtl' | 'ltr';
+  /* 'loud' 是主带（作品名，最大号），'quiet' 是副带（分类，小一号） */
+  tone?: 'loud' | 'quiet';
   label: string;
 }
 
-const { items, duration = 60, direction = 'rtl', label } = Astro.props;
+const { items, duration = 60, direction = 'rtl', tone = 'loud', label } = Astro.props;
 
 const hasCover = items.some((i) => i.cover);
+
+/* 真链接一份 + 无缝副本一份。副本对读屏器和 Tab 键都不存在。 */
+const Row = (dupe: boolean) =>
+  items.map((it) => ({ ...it, dupe }));
+const line = [...Row(false), ...Row(true)];
 ---
 
 <nav
-  class="ticker"
+  class:list={['ticker', `is-${tone}`]}
   aria-label={label}
   data-ticker
   data-peek={hasCover ? '' : undefined}
-  style={`--tick-dur:${duration}s; --tick-dir:${direction === 'ltr' ? 'reverse' : 'normal'}`}
+  data-dir={direction}
+  data-dur={duration}
 >
   <div class="ticker-run" data-run>
-    {/* 第一份是真链接，键盘能走。第二份只为接缝无缝，
-        对读屏器和 Tab 键都不存在。 */}
-    {items.map((it) => (
-      <a class="ticker-item mono" href={it.href} data-cover={it.cover}>
-        {it.label}<span class="ticker-dot" aria-hidden="true">&bull;</span>
+    {line.map((it, i) => (
+      <a
+        class="ticker-item"
+        href={it.href}
+        data-cover={it.cover}
+        tabindex={it.dupe ? -1 : undefined}
+        aria-hidden={it.dupe ? 'true' : undefined}
+      >
+        {it.code && <span class="t-code" aria-hidden="true">{it.code}</span>}
+        <span class="t-label">{it.label}</span>
       </a>
     ))}
-    <span aria-hidden="true" class="ticker-dupe">
-      {items.map((it) => (
-        <a class="ticker-item mono" href={it.href} tabindex="-1" data-cover={it.cover}>
-          {it.label}<span class="ticker-dot">&bull;</span>
-        </a>
-      ))}
-    </span>
   </div>
 
   {hasCover && (
@@ -68,55 +91,87 @@ const hasCover = items.some((i) => i.cover);
     position: relative;
     width: 100%;
     overflow: hidden;
-    padding-block: 0.7rem;
-    border-top: 1px solid var(--line-strong);
-    border-bottom: 1px solid var(--line-strong);
+    border-top: 1px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
     /* 自己不带外边距：它坐在两段之间的接缝上，上下的空由两边
        section 的 padding 给。 */
     margin-block: 0;
   }
 
+  /* 两条叠在一起时中间只留一条线，不是两条贴着 */
+  .ticker + .ticker { border-top: none; }
+
+  .ticker.is-loud  { padding-block: 0.5rem; }
+  .ticker.is-quiet { padding-block: 0.45rem; background: var(--paper-sunk); }
+
   .ticker-run {
     display: flex;
+    align-items: baseline;
     width: max-content;
-    animation: ticker-roll var(--tick-dur) linear infinite;
-    animation-direction: var(--tick-dir);
+    will-change: transform;
+    /* 位移由脚本逐帧写进来 —— 它要跟着滚动走，CSS 动画给不了。
+       脚本没跑起来（或者关了动效）的时候，这里是 0，带子静止可读。 */
+    transform: translate3d(0, 0, 0);
   }
-
-  .ticker-dupe { display: flex; }
-
-  /* 停下来才点得中。键盘走到里面也停。 */
-  .ticker:hover .ticker-run,
-  .ticker:focus-within .ticker-run { animation-play-state: paused; }
 
   .ticker-item {
     display: inline-flex;
-    align-items: center;
+    align-items: baseline;
     flex: none;
-    font-size: var(--step--1);
-    letter-spacing: 0.14em;
+    gap: 0.5em;
+    margin-right: 1.1em;
+    font-family: var(--font-mono);
     text-transform: uppercase;
-    color: var(--ink-soft);
     text-decoration: none;
     white-space: nowrap;
-    transition: color 0.12s;
+    color: var(--ink);
   }
 
-  .ticker-item:hover { color: var(--red); }
-  .ticker-item:focus-visible { outline: 1px solid var(--red); outline-offset: 3px; }
+  /* ---- 主带：这一页最大的字 ---- */
+  .is-loud .t-label {
+    font-size: clamp(1.6rem, 3.8vw, 3rem);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1.05;
+    /* 悬停时整条翻成红底白字。这一站唯一允许的大动作，
+       放在这儿是「选中了哪一条」的意思，不是装饰。 */
+    padding: 0.06em 0.14em;
+    margin-inline: -0.14em;
+    transition: background-color 0.1s, color 0.1s;
+  }
 
-  .ticker-dot {
-    margin-inline: 1.4em;
+  /* ---- 副带：分类和件数，小一号，不抢主带 ---- */
+  .is-quiet .t-label {
+    font-size: clamp(0.8rem, 1.5vw, 1.1rem);
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    color: var(--ink-soft);
+    padding: 0.1em 0.2em;
+    margin-inline: -0.2em;
+    transition: background-color 0.1s, color 0.1s;
+  }
+
+  /* 卷宗号当标点：小、红、压在大字前面。
+     她那边是红心黄钻，这边是真编号 —— 节奏一样，但它报数。 */
+  .t-code {
+    font-size: var(--step--2);
+    font-weight: 400;
+    letter-spacing: 0.08em;
     color: var(--red);
-    /* 点比字小一号：它是分隔，不是内容 */
-    font-size: 0.85em;
-    line-height: 1;
+    /* 大字的基线太低，小字跟着掉下去会像脚注。往上提回帽高。 */
+    align-self: flex-start;
+    margin-top: 0.15em;
   }
 
-  @keyframes ticker-roll {
-    from { transform: translate3d(0, 0, 0); }
-    to   { transform: translate3d(-50%, 0, 0); }
+  .is-quiet .t-code { margin-top: 0.1em; }
+
+  .ticker-item:hover .t-label,
+  .ticker-item:focus-visible .t-label {
+    background: var(--red);
+    color: var(--paper);
   }
+
+  .ticker-item:focus-visible { outline: none; }
 
   /* ---- 悬停弹出的封面 ----
      跟着指针走，压在带子上方。没有框没有阴影，就是一张图落在纸上，
@@ -145,9 +200,14 @@ const hasCover = items.some((i) => i.cover);
     background: var(--paper);
   }
 
-  /* 关掉动效：不跑，也不弹封面。链接照旧能点。 */
+  /* 关掉动效：不跑、不歪、不弹封面。链接照旧能点，
+     横向滚条留着，不然后面那些够不到。 */
   @media (prefers-reduced-motion: reduce) {
-    .ticker-run { animation: none; }
+    .ticker { overflow-x: auto; }
+    .ticker-run { transform: none !important; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
     .ticker-peek { display: none; }
   }
 
@@ -158,12 +218,113 @@ const hasCover = items.some((i) => i.cover);
 </style>
 
 <script>
+  type Bar = {
+    el: HTMLElement;
+    run: HTMLElement;
+    half: number;      // 一份内容的宽度（整条是两份）
+    speed: number;     // px/s，匀速漂的基准
+    dir: 1 | -1;       // +1 往左跑，-1 往右跑
+    offset: number;
+    paused: boolean;
+  };
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+  const bars: Bar[] = [];
+
+  for (const el of document.querySelectorAll<HTMLElement>('[data-ticker]')) {
+    const run = el.querySelector<HTMLElement>('[data-run]');
+    if (!run) continue;
+
+    const bar: Bar = {
+      el,
+      run,
+      half: 0,
+      speed: 0,
+      dir: el.dataset.dir === 'ltr' ? -1 : 1,
+      offset: 0,
+      paused: false,
+    };
+
+    /* 停下来才点得中。键盘走进去也停。 */
+    el.addEventListener('pointerenter', () => { bar.paused = true; });
+    el.addEventListener('pointerleave', () => { bar.paused = false; });
+    el.addEventListener('focusin', () => { bar.paused = true; });
+    el.addEventListener('focusout', () => { bar.paused = false; });
+
+    /* 触屏没有悬停：手指按下去就停。不停的话，按下和抬起之间带子
+       已经挪开了，点中的是另一条，或者什么都没中。 */
+    el.addEventListener('pointerdown', () => { bar.paused = true; });
+    el.addEventListener('pointerup', () => { bar.paused = false; });
+    el.addEventListener('pointercancel', () => { bar.paused = false; });
+
+    bars.push(bar);
+  }
+
+  /* 宽度要等字体落地才算得准 —— 不然量到的是回退字体的宽，
+     接缝会差出几十像素，循环时看得见一跳。 */
+  const measure = () => {
+    for (const b of bars) {
+      b.half = b.run.scrollWidth / 2;
+      const dur = Number(b.el.dataset.dur) || 60;
+      b.speed = b.half / dur;
+    }
+  };
+
+  if (!reduce.matches) {
+    measure();
+    if (document.fonts?.ready) document.fonts.ready.then(measure);
+    addEventListener('resize', measure, { passive: true });
+
+    /* ---- 跟着滚动走 ----
+       drag：滚多少，带子就被多拽一截。这是直接耦合，没有延迟，
+             所以手感是「推着它走」而不是「它待会儿会反应」。
+       skew：由滚动速度推出来，带衰减。急滚一下会歪一下再回正。 */
+    const DRAG = 1.7;
+    const SKEW_MAX = 7;
+
+    let lastY = scrollY;
+    let skew = 0;
+
+    addEventListener('scroll', () => {
+      const dy = scrollY - lastY;
+      lastY = scrollY;
+      for (const b of bars) b.offset += dy * DRAG * b.dir;
+      skew += dy * 0.06;
+      if (skew > SKEW_MAX) skew = SKEW_MAX;
+      if (skew < -SKEW_MAX) skew = -SKEW_MAX;
+    }, { passive: true });
+
+    let prev = performance.now();
+
+    const frame = (now: number) => {
+      const dt = Math.min((now - prev) / 1000, 0.05); // 切回标签页不要跳一大段
+      prev = now;
+
+      skew -= skew * Math.min(dt * 7, 1);
+      if (Math.abs(skew) < 0.02) skew = 0;
+
+      for (const b of bars) {
+        if (!b.half) continue;
+        if (!b.paused) b.offset += b.speed * dt * b.dir;
+        const x = -(((b.offset % b.half) + b.half) % b.half);
+        b.run.style.transform =
+          `translate3d(${x}px, 0, 0)` + (skew ? ` skewX(${(-skew * b.dir).toFixed(2)}deg)` : '');
+      }
+
+      requestAnimationFrame(frame);
+    };
+
+    requestAnimationFrame(frame);
+  }
+
+  /* ---- 悬停弹封面 ---- */
   for (const bar of document.querySelectorAll<HTMLElement>('[data-ticker][data-peek]')) {
     const box = bar.querySelector<HTMLElement>('[data-peek-box]');
     const img = bar.querySelector<HTMLImageElement>('[data-peek-img]');
     if (!box || !img) continue;
     if (!matchMedia('(hover: hover) and (pointer: fine)').matches) continue;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) continue;
+    if (reduce.matches) continue;
 
     let raf = 0, x = 0, y = 0;
 

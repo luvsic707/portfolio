@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import { CATEGORIES } from '../content.config';
 import Base from '../layouts/Base.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import Ticker from '../components/Ticker.astro';
@@ -19,15 +20,33 @@ const featured = all.filter((p) => p.data.featured).slice(0, 4);
    其次才是会动的带子 —— 只会动、不能用的东西在这一页没有位置。
    首页除了那四件精选，这是唯一能直接够到其余作品的地方。
    封面在构建时就压好（360px 够弹出框用了），不走运行时。 */
+/* 卷宗号跟作品页上那个是同一套推法（首字母缩写 + 序号），
+   不另外维护字段。带子上它当标点使 —— 小、红、压在大字前面。 */
+const refOf = (id: string, order?: number) =>
+  `RT-${id.split('-').map((w) => w[0]).join('').toUpperCase().slice(0, 3)}-` +
+  String(order ?? 0).padStart(3, '0');
+
 const works = await Promise.all(
   all.map(async (p) => ({
     label: p.data.title,
     href: `/work/${p.id}`,
+    code: refOf(p.id, p.data.order),
     cover: p.data.cover
       ? (await getImage({ src: p.data.cover, width: 360, format: 'webp', quality: 72 })).src
       : undefined,
   }))
 );
+
+/* 下面那条反向的副带：七个分类 + 各自的件数，点进去是筛好的 /work。
+   第一版的副带只报了个总数，没地方可去，所以被撤了 —— 这一版每一条
+   都是一个入口，件数也是真数出来的。 */
+const disciplines = CATEGORIES
+  .map((c) => ({
+    label: c,
+    href: `/work?cat=${encodeURIComponent(c)}`,
+    code: String(all.filter((p) => p.data.categories.includes(c)).length).padStart(2, '0'),
+  }))
+  .filter((d) => d.code !== '00');
 
 /* 分享卡的图。项目页早就有了，首页一直没有 —— 可首页才是贴得最多的那个
    链接（LinkedIn 的 Featured、私信、简历页脚）。没有 og:image 的时候，
@@ -143,9 +162,17 @@ const shareImage = featured[0]?.data.cover?.src ?? all[0]?.data.cover?.src;
        作品页和 /info 本来就写着，问一遍只是绕路。组件和
        src/data/ask.ts 都留着，哪天想放回来直接挂。
 
-       原来问答后面还有第二条带子（按门类的件数）。只剩一个接缝了，
-       两条带子会挤在一起，所以也撤了；那组链接 /info 底下还有。 -->
+       这个接缝上现在是两条反向的带子（见 Ticker.astro）：上面一条
+       是全部作品，下面一条是七个分类和件数。上一版只有一条 11px 的
+       灰带子，太小声了，没人看得出它能点。 -->
   <Ticker items={works} duration={75} label="All work" />
+  <Ticker
+    items={disciplines}
+    duration={45}
+    direction="ltr"
+    tone="quiet"
+    label="Browse by discipline"
+  />
 
   <!-- ==================== 简述 ==================== -->
   <section class="section about">
