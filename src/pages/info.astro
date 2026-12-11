@@ -320,7 +320,6 @@ const revised = new Date().toISOString().slice(0, 10);
                 />
               </noscript>
 
-              <span class="idle-shadow" aria-hidden="true"></span>
             </div>
           </div>
         </figure>
@@ -879,23 +878,9 @@ const revised = new Date().toISOString().slice(0, 10);
     aspect-ratio: 512 / 1289;
   }
 
-  /* 脚下那圈接触影 —— 没有它人是浮着的 */
-  .idle-shadow {
-    position: absolute;
-    left: 50%;
-    bottom: -0.55rem;
-    width: 46%;
-    height: 1.1rem;
-    margin-left: -23%;
-    border-radius: 50%;
-    transform-origin: 50% 50%;
-    background: radial-gradient(
-      closest-side,
-      color-mix(in srgb, var(--ink) 26%, transparent) 0%,
-      color-mix(in srgb, var(--ink) 12%, transparent) 55%,
-      transparent 100%
-    );
-  }
+  /* 脚下原来有一圈 CSS 画的接触影，拿掉了（2026-12）。那是给「站在
+     地上的 3D 角色」用的；现在这是一张印在纸上的网点图，纸上的东西
+     不投影 —— 影子一加，她就变成贴在纸上的一个物件，不是印进去的。 */
 
   /* 关了动效的人不该被罚着看不见脸 —— 直接给最细的那一档，
      一张清楚的静图，不做过渡。JS 里读同一个 media query。 */
@@ -1327,14 +1312,32 @@ const revised = new Date().toISOString().slice(0, 10);
           });
           field.addEventListener('pointerleave', () => { target = 0; kick(); });
         } else {
-          // 手机没有 hover：点一下她清楚四秒，再糊回去
+          // 手机没有 hover。两条路：
+          //   1. 滚进视野自动清楚两秒 —— 先打个照面，不然不知道能点的人
+          //      永远只看到一团红，等于这张图白做了
+          //   2. 点一下清楚四秒 —— 想细看的人自己控制
           let back = 0;
-          actor.addEventListener('pointerdown', () => {
+          const show = (ms: number) => {
             target = 1;
             kick();
             clearTimeout(back);
-            back = window.setTimeout(() => { target = 0; kick(); }, 4000);
-          });
+            back = window.setTimeout(() => { target = 0; kick(); }, ms);
+          };
+
+          actor.addEventListener('pointerdown', () => show(4000));
+
+          if ('IntersectionObserver' in window) {
+            let greeted = false;
+            new IntersectionObserver((entries) => {
+              for (const en of entries) {
+                // 离开视野才清标记 —— 否则在边界上来回滚会一直重放
+                if (!en.isIntersecting) { greeted = false; continue; }
+                if (greeted) continue;
+                greeted = true;
+                show(2000);
+              }
+            }, { threshold: 0.5 }).observe(plate);
+          }
         }
       }
     }
