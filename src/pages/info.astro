@@ -512,7 +512,7 @@ const revised = new Date().toISOString().slice(0, 10);
       <div class="band band-1 reveal">
         <section class="blk">
           <h2 class="blk-head">Experience</h2>
-          <table class="tbl">
+          <table class="tbl tbl-detail">
             <thead>
               <tr><th>Role</th><th>Organisation</th><th class="num">Year</th></tr>
             </thead>
@@ -552,7 +552,7 @@ const revised = new Date().toISOString().slice(0, 10);
       <div class="band band-1 reveal">
         <section class="blk">
           <h2 class="blk-head">Selected Work</h2>
-          <table class="tbl">
+          <table class="tbl tbl-detail">
             <thead>
               <tr><th>Project</th><th>Where</th><th class="num">Year</th></tr>
             </thead>
@@ -863,6 +863,13 @@ const revised = new Date().toISOString().slice(0, 10);
 
   .tbl tbody tr:first-child .num { color: var(--red); }
 
+  /* 带说明的两张表（经历、精选作品）：说明是正文，不是脚注。
+     之前它被卡两道 —— 52ch 的上限把它压到 312px，而这一栏有 448px、
+     整张表有 927px，于是文字挤成七行、右边三分之一全空。
+     机构那栏是元信息，换行无所谓，宽度让给说明。 */
+  .tbl-detail th:first-child, .tbl-detail td:first-child { width: 58%; }
+  .tbl-detail .tbl-note { max-width: 80ch; }
+
   .tbl-note {
     display: block;
     margin-top: 0.45em;
@@ -933,6 +940,8 @@ const revised = new Date().toISOString().slice(0, 10);
 
   @media (max-width: 640px) {
     .tbl, .tbl tbody, .tbl tr, .tbl td { display: block; width: 100%; }
+    /* 堆成一列之后没有栏可分，58% 会把说明压回去 */
+    .tbl-detail th:first-child, .tbl-detail td:first-child { width: 100%; }
     .tbl thead { display: none; }
     .tbl td { border: 0; padding: 0.15rem 0; }
     .tbl tr { padding-block: 0.9rem; border-bottom: 1px solid var(--line); }
