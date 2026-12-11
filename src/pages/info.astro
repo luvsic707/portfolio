@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import { Image, getImage } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import { CATEGORIES } from '../content.config';
 /* 托盘那张自拍（portrait.webp）留在 assets 里没删，想换回去改这一行就行 */
 import figure from '../assets/idle-figure-print.png';
 import inkSource from '../assets/idle-figure-ink.png';
@@ -14,6 +16,33 @@ const inkMap = await getImage({ src: inkSource, format: 'webp', quality: 86 });
 /* 没有 WebGL 时的退路：那张烤好的网点图（cell=4）。只是个 URL 挂在
    canvas 上，不会被下载，除非 JS 真的用上它。 */
 const stillPrint = await getImage({ src: figure, width: 575, format: 'webp' });
+
+/* ---- Skills 那一节的头图：按真实件数上墨 ----
+   这不是插图，是证据。数在构建时从作品集里数出来，改了作品这张图
+   自己就变 —— 没有一个数字是手写在这一页上的。
+
+   试过按技能组分三张，做不成：站上能数的是作品**分类**（产出类型），
+   而 Marketing & Content 那一组（Social Strategy、KPI Analysis、
+   Community Management…）在作品数据里没有任何对应项。硬映射就是编，
+   所以这里只做一张诚实的 —— 按分类。 */
+/* 和 /work 用同一条过滤（草稿只在 dev 里出现）—— 这张图上的数
+   必须和点进去之后看到的件数一致，不然它就是在撒谎 */
+const shipped = (await getCollection('projects')).filter(
+  (p) => !p.data.draft || import.meta.env.DEV
+);
+const catCounts = CATEGORIES.map((c) => ({
+  cat: c,
+  n: shipped.filter((p) => p.data.categories.includes(c)).length,
+})).filter((d) => d.n > 0);
+const catMax = Math.max(1, ...catCounts.map((d) => d.n));
+
+/* 年份跨度也是数出来的，不是写死的 */
+const projectYears = shipped
+  .map((p) => Number(String(p.data.year).slice(0, 4)))
+  .filter((y) => Number.isFinite(y) && y > 1990);
+const yearSpan = projectYears.length
+  ? `${Math.min(...projectYears)}–${Math.max(...projectYears)}`
+  : '';
 
 /* ── 这一页的内容全部在这里改，下面的模板不用动 ───────────────── */
 
@@ -437,6 +466,32 @@ const revised = new Date().toISOString().slice(0, 10);
       <div class="band band-1 reveal">
         <section class="blk blk-skills">
           <h2 class="blk-head">Skills</h2>
+
+          <!-- 这一节的头图 —— 不是插图，是证据。
+               柱高 = 这个分类下真实的作品件数，墨量也跟着走，所以最多的
+               那一类同时是最高、最黑的。数在构建时从 content collection
+               里数出来，加一个作品这张图自己就变。
+               鼠标扫到哪一柱，那一柱的网目收细（和人物同一套语言）；
+               点一下直接跳到 /work 筛好那个分类。 -->
+          <figure class="tally">
+            <canvas class="tally-plate" data-tally
+              data-vals={catCounts.map((d) => d.n).join(',')}
+              aria-hidden="true"></canvas>
+
+            <figcaption class="tally-legend mono">
+              {catCounts.map((d, i) => (
+                <a class="tally-tick" href={`/work?cat=${encodeURIComponent(d.cat)}`} data-tick={i}>
+                  <span class="tick-n">{d.n}</span>
+                  <span class="tick-cat">{d.cat.toUpperCase()}</span>
+                </a>
+              ))}
+            </figcaption>
+
+            <p class="tally-note mono">
+              {shipped.length} projects published · {yearSpan} · counted from the work index
+            </p>
+          </figure>
+
           <div class="cols-4">
             {skills.map((g) => (
               <div>
@@ -654,6 +709,84 @@ const revised = new Date().toISOString().slice(0, 10);
     font-size: var(--step--1);
     line-height: 1.75;
     color: var(--ink-soft);
+  }
+
+  /* ---- Skills 的头图：按分类的件数密度图 ----
+     柱子、刻度、脚注三层共用同一个 N 列栅格，所以数字永远在柱子正下方。
+     列数由 JS 写进 --tally-n（分类是数据驱动的，模板里不知道有几个）。 */
+  .tally {
+    margin: 0 0 clamp(2rem, 4vw, 3rem);
+  }
+
+  .tally-plate {
+    display: block;
+    width: 100%;
+    height: clamp(7rem, 14vw, 11rem);
+    cursor: crosshair;
+  }
+
+  .tally-legend {
+    display: grid;
+    grid-template-columns: repeat(var(--tally-n, 7), minmax(0, 1fr));
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .tally-tick {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding-inline: 0.2rem;
+    text-decoration: none;
+    color: var(--ink-faint);
+    transition: color 0.18s var(--ease);
+  }
+
+  /* 件数比分类名大一档 —— 这张图上先读到的应该是数字 */
+  .tick-n {
+    font-size: var(--step-0);
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+
+  .tick-cat {
+    font-size: var(--step--2);
+    letter-spacing: 0.1em;
+  }
+
+  .tally-tick:hover,
+  .tally-tick:focus-visible,
+  .tally-tick.is-on {
+    color: var(--red);
+  }
+  .tally-tick:hover .tick-n,
+  .tally-tick:focus-visible .tick-n,
+  .tally-tick.is-on .tick-n { color: var(--red); }
+
+  .tally-note {
+    margin: 0.75rem 0 0;
+    font-size: var(--step--2);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  /* 没有 WebGL：柱子没了，但刻度行本身就是一张完整的表，
+     信息一个字不少 —— canvas 只是把它画得好看。 */
+  .tally-plate.is-dead { display: none; }
+
+  /* 窄屏：七个格子只剩 45px 宽，ILLUSTRATION 横着要 65px，一定会撞。
+     把分类名立起来，数字留着横排 —— 数字才是先要读到的那个，而且
+     立起来之后每一列还钉在自己那根柱子底下，对齐关系一点没丢。
+     （缩写成 ILLUS. 是丢信息，整列省掉是丢链接，都不如转 90°。） */
+  @media (max-width: 560px) {
+    .tally-tick { align-items: center; padding-inline: 0; }
+    .tick-cat {
+      writing-mode: vertical-rl;
+      font-size: 0.5rem;
+      letter-spacing: 0.08em;
+    }
   }
 
   /* 名单拆成四栏 —— 一条长名单是细带，四栏并排是块面 */
@@ -1383,6 +1516,219 @@ const revised = new Date().toISOString().slice(0, 10);
             }, { threshold: 0.5 }).observe(plate);
           }
         }
+      }
+    }
+  }
+</script>
+
+<script>
+  /* ---- Skills 的件数密度图 ----
+     和人物共用一套制版逻辑（45° 网格、半径开方、每格四次取样），
+     区别是墨量不来自贴图，是算出来的：某个像素落在第 i 根柱子里、
+     且在柱顶以下，就上 i 这一柱的墨。所以它没有图片资源。
+
+     每根柱子有自己的网目距。鼠标扫到哪根，哪根收细到 FINE，别的留在
+     COARSE —— 等于「你看哪一类，哪一类就清楚」，和人物那套一致。
+
+     GLSL ES 1.0 不保证能用非常量下标读 uniform 数组，所以下面用
+     定长循环 + i==idx 取值，这是标准写法，别改成 u_vals[idx]。 */
+
+  /* 不收到人物那么细（1.3）。人物收细是为了看清脸 —— 有新信息。
+     柱子收细没有新东西可看，收过头只会变成一片平涂，把网点这个
+     趣味本身丢掉。4.5 是「明显变了一档，但还是网点」。 */
+  const T_FINE = 4.5;
+  const T_COARSE = 9.0;
+  const MAXBARS = 12;          // 分类最多这么多，shader 里循环上限必须是常量
+
+  const T_VERT = `
+    attribute vec2 a_pos;
+    varying vec2 v_uv;
+    void main(){ v_uv = vec2(a_pos.x*0.5+0.5, 0.5-a_pos.y*0.5);
+                 gl_Position = vec4(a_pos,0.0,1.0); }`;
+
+  const T_FRAG = `
+    precision highp float;
+    uniform vec2  u_size;
+    uniform vec3  u_ink;
+    uniform float u_vals[${MAXBARS}];    // 0..1，柱高
+    uniform float u_cells[${MAXBARS}];   // 每根柱子的网目距，设备像素
+    uniform int   u_n;
+    varying vec2 v_uv;
+
+    const float A = 0.78539816;
+
+    vec2 spin(vec2 v, float a){
+      float c = cos(a), s = sin(a);
+      return vec2(v.x*c - v.y*s, v.x*s + v.y*c);
+    }
+
+    void main(){
+      float n = float(u_n);
+      float slot = u_size.x / n;
+      float gapPx = slot * 0.14;             // 柱间留白，也是网目换挡的缝
+      float idxf = floor(v_uv.x * n);
+      int idx = int(idxf);
+
+      float val = 0.0, cell = ${T_COARSE.toFixed(1)};
+      for (int i = 0; i < ${MAXBARS}; i++) {
+        if (i >= u_n) break;
+        if (i == idx) { val = u_vals[i]; cell = u_cells[i]; }
+      }
+
+      // 柱子内部的横向范围
+      float xin = v_uv.x * u_size.x - idxf * slot;
+      if (xin < gapPx * 0.5 || xin > slot - gapPx * 0.5) discard;
+
+      // 从底往上长
+      float yFromBottom = (1.0 - v_uv.y) * u_size.y;
+      if (yFromBottom > val * u_size.y) discard;
+
+      // 墨量也跟着件数走：最多的那一类同时是最高的和最黑的。
+      // 范围卡在 0.18–0.60，不是 0–1。半径是按面积开方算的，墨量一过
+      // 0.64 网点就彼此连满，柱子变成一块实心色 —— 最高的那几根反而
+      // 看不出是网点了。0.60 封顶是「几乎连上但还留着白」那个点。
+      // 0.18 是地板：只有一件的那一类也得看得见是一根柱子。
+      float ink = 0.18 + 0.42 * val;
+
+      vec2 p = v_uv * u_size;
+      vec2 r = spin(p, A);
+      vec2 g = (floor(r / cell) + 0.5) * cell;
+      float rad = cell * 0.70710678 * sqrt(clamp(ink, 0.0, 1.0));
+      float cov = 1.0 - smoothstep(rad - 0.7, rad + 0.7, distance(r, g));
+
+      gl_FragColor = vec4(u_ink * cov, cov);
+    }`;
+
+  const tally = document.querySelector<HTMLCanvasElement>('[data-tally]');
+  const legend = document.querySelector<HTMLElement>('.tally-legend');
+  const ticks = [...document.querySelectorAll<HTMLElement>('[data-tick]')];
+
+  if (tally && legend && ticks.length) {
+    const counts = (tally.dataset.vals ?? '')
+      .split(',').map(Number).filter((v) => Number.isFinite(v));
+    const n = Math.min(counts.length, MAXBARS);
+    legend.style.setProperty('--tally-n', String(n));
+
+    const top = Math.max(1, ...counts);
+    const vals = counts.slice(0, n).map((c) => c / top);
+
+    const gl = tally.getContext('webgl', {
+      alpha: true, premultipliedAlpha: true, antialias: false,
+    }) as WebGLRenderingContext | null;
+
+    if (!gl) {
+      // 刻度行自己就是完整的表，直接把画布收起来
+      tally.classList.add('is-dead');
+    } else {
+      const compile = (type: number, src: string) => {
+        const sh = gl.createShader(type)!;
+        gl.shaderSource(sh, src); gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+          throw new Error(gl.getShaderInfoLog(sh) ?? 'shader');
+        }
+        return sh;
+      };
+
+      let prog: WebGLProgram | null = null;
+      try {
+        prog = gl.createProgram()!;
+        gl.attachShader(prog, compile(gl.VERTEX_SHADER, T_VERT));
+        gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, T_FRAG));
+        gl.linkProgram(prog);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+          throw new Error(gl.getProgramInfoLog(prog) ?? 'link');
+        }
+      } catch {
+        prog = null;
+        tally.classList.add('is-dead');
+      }
+
+      if (prog) {
+        gl.useProgram(prog);
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+        const loc = gl.getAttribLocation(prog, 'a_pos');
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+        const uSize = gl.getUniformLocation(prog, 'u_size');
+        const uCells = gl.getUniformLocation(prog, 'u_cells');
+        const uN = gl.getUniformLocation(prog, 'u_n');
+        gl.uniform3fv(gl.getUniformLocation(prog, 'u_ink'),
+          [0xc8 / 255, 0x10 / 255, 0x2e / 255]);
+
+        const padded = new Float32Array(MAXBARS);
+        padded.set(vals);
+        gl.uniform1fv(gl.getUniformLocation(prog, 'u_vals'), padded);
+        gl.uniform1i(uN, n);
+
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+        const cells = new Float32Array(MAXBARS).fill(T_COARSE);
+        const want = new Float32Array(MAXBARS).fill(T_COARSE);
+        let dpr = 1, raf = 0;
+
+        const resize = () => {
+          dpr = Math.min(2, devicePixelRatio || 1);
+          const r = tally.getBoundingClientRect();
+          const w = Math.max(1, Math.round(r.width * dpr));
+          const h = Math.max(1, Math.round(r.height * dpr));
+          if (w === tally.width && h === tally.height) return false;
+          tally.width = w; tally.height = h;
+          gl.viewport(0, 0, w, h);
+          gl.uniform2f(uSize, w, h);
+          return true;
+        };
+
+        const draw = () => {
+          const scaled = new Float32Array(MAXBARS);
+          for (let i = 0; i < MAXBARS; i++) scaled[i] = Math.max(2.4, cells[i] * dpr);
+          gl.uniform1fv(uCells, scaled);
+          gl.clearColor(0, 0, 0, 0);
+          gl.clear(gl.COLOR_BUFFER_BIT);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+        };
+
+        const frame = () => {
+          let moving = false;
+          for (let i = 0; i < n; i++) {
+            cells[i] += (want[i] - cells[i]) * 0.2;
+            if (Math.abs(want[i] - cells[i]) > 0.02) moving = true;
+            else cells[i] = want[i];
+          }
+          draw();
+          raf = moving ? requestAnimationFrame(frame) : 0;
+        };
+        const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
+
+        const focus = (hit: number) => {
+          for (let i = 0; i < n; i++) want[i] = i === hit ? T_FINE : T_COARSE;
+          ticks.forEach((t, i) => t.classList.toggle('is-on', i === hit));
+          if (reduced.matches) { cells.set(want); draw(); } else kick();
+        };
+
+        tally.addEventListener('pointermove', (e: PointerEvent) => {
+          const r = tally.getBoundingClientRect();
+          focus(Math.min(n - 1, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * n))));
+        });
+        tally.addEventListener('pointerleave', () => focus(-1));
+        // 点柱子等于点它下面那个刻度
+        tally.addEventListener('click', (e: MouseEvent) => {
+          const r = tally.getBoundingClientRect();
+          const i = Math.min(n - 1, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * n)));
+          ticks[i]?.click();
+        });
+        // 键盘走刻度行时柱子跟着亮 —— 不能只有鼠标能用
+        ticks.forEach((t, i) => {
+          t.addEventListener('focus', () => focus(i));
+          t.addEventListener('pointerenter', () => focus(i));
+          t.addEventListener('blur', () => focus(-1));
+          t.addEventListener('pointerleave', () => focus(-1));
+        });
+
+        resize();
+        draw();
+        addEventListener('resize', () => { if (resize()) draw(); }, { passive: true });
       }
     }
   }
