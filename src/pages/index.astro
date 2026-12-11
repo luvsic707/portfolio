@@ -3,6 +3,8 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import AskTerminal from '../components/AskTerminal.astro';
+import Ticker from '../components/Ticker.astro';
+import { CATEGORIES } from '../content.config';
 import { Image } from 'astro:assets';
 import portrait from '../assets/portrait.webp';
 
@@ -11,6 +13,30 @@ const all = (await getCollection('projects'))
   .sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999));
 
 const featured = all.filter((p) => p.data.featured).slice(0, 4);
+
+/* 两条跑带的内容。两条都是真数，不是填充词 ——
+   这一站唯一通过审查的装饰是 hero 里那块 telemetry，
+   因为它会动且报真数。带子走同一条规矩。 */
+
+/* 带子一：全部作品名。四件精选之后紧跟着它 ——
+   它的本职就是说「不止这四件」，顺便把人推向 /work。 */
+const titles = all.map((p) => p.data.title);
+
+/* 带子二：真实件数。和 /info 底下那行 tally 同源。 */
+const catTally = CATEGORIES
+  .map((c) => ({ c, n: all.filter((p) => p.data.categories.includes(c)).length }))
+  .filter((d) => d.n > 0)
+  .map((d) => `${d.c} ${d.n}`);
+
+const years = all
+  .map((p) => Number(String(p.data.year).slice(0, 4)))
+  .filter((y) => Number.isFinite(y) && y > 1990);
+
+const tally = [
+  ...catTally,
+  `${all.length} published`,
+  years.length ? `${Math.min(...years)}—${Math.max(...years)}` : '',
+].filter(Boolean);
 
 /* 分享卡的图。项目页早就有了，首页一直没有 —— 可首页才是贴得最多的那个
    链接（LinkedIn 的 Featured、私信、简历页脚）。没有 og:image 的时候，
@@ -107,7 +133,7 @@ const shareImage = featured[0]?.data.cover?.src ?? all[0]?.data.cover?.src;
     <div class="wrap">
 
       <div class="head reveal">
-        <h2 class="section-label">SELECTED WORK</h2>
+        <h2 class="section-label">Selected Work</h2>
         <a href="/work" class="head-all mono">ALL WORK <span class="index">[{all.length}]</span> →</a>
       </div>
 
@@ -118,10 +144,17 @@ const shareImage = featured[0]?.data.cover?.src ?? all[0]?.data.cover?.src;
     </div>
   </section>
 
+  <!-- 间奏一：全部作品名跑过去。紧跟四件精选 ——
+       它说的是「不止这四件」，顺手把人推向 /work。 -->
+  <Ticker items={titles} duration={75} />
+
   <!-- ==================== 问答 ====================
        放在作品网格之后：看完四件精选，下一个念头就是「那还做过什么」。
        答案全是手写的，匹配在浏览器里做，没有请求也没有账单。 -->
   <AskTerminal />
+
+  <!-- 间奏二：真实件数，反向跑。两条带子方向相反，像机器不像横幅。 -->
+  <Ticker items={tally} duration={55} direction="ltr" />
 
   <!-- ==================== 简述 ==================== -->
   <section class="section about">
@@ -132,7 +165,7 @@ const shareImage = featured[0]?.data.cover?.src ?? all[0]?.data.cover?.src;
           所以托盘直接落在纸上，不裱边也不垫底。
           标签那条墨线在上、标本在下，读起来是一张标本卡。 */}
       <div class="about-side">
-        <h2 class="section-label reveal">ABOUT</h2>
+        <h2 class="section-label reveal">About</h2>
         <figure class="about-portrait reveal">
           <Image
             src={portrait}

@@ -18,7 +18,7 @@ const pinned = ANSWERS.filter((a) => PINNED.includes(a.id));
   <div class="wrap">
 
     <h2 class="section-label reveal">
-      ASK <span class="index">[{ANSWERS.length}]</span>
+      Ask <span class="index">[{ANSWERS.length}]</span>
     </h2>
 
     <div class="ask reveal" data-ask>
@@ -214,18 +214,23 @@ const pinned = ANSWERS.filter((a) => PINNED.includes(a.id));
 </script>
 
 <style>
-  .ask-section { padding-top: 0; }
+  /* 原来这里是 padding-top: 0 —— 那时问答紧贴在作品网格下面，
+     两段的 padding 叠起来太空。现在中间隔着一条跑带，这一段
+     需要自己的上留白，否则标题会贴在带子上。 */
 
+  /* 整块不再限宽 —— 限宽的是读的东西（旁白、答案），
+     不是那条输入行。输入行要横过整栏，它是这一节的事件。 */
   .ask {
     font-family: var(--font-mono);
     font-size: var(--step-0);
     line-height: 1.85;
     margin-top: 1.5rem;
-    max-width: 62ch;
+    max-width: none;
   }
 
   .ask-intro {
     margin: 0 0 1.25rem;
+    max-width: 62ch;
     color: var(--ink-soft);
   }
 
@@ -259,6 +264,7 @@ const pinned = ANSWERS.filter((a) => PINNED.includes(a.id));
 
   .ask :global(.ask-a) {
     margin: 0;
+    max-width: 62ch;
     color: var(--ink);
     padding-left: 0.9rem;
     border-left: 1px solid var(--line-strong);
@@ -284,12 +290,15 @@ const pinned = ANSWERS.filter((a) => PINNED.includes(a.id));
   }
   .ask :global(ul.ask-go a:hover) { color: var(--red); border-bottom-color: var(--red); }
 
-  /* ---- 输入行。整行就是一条终端提示符，不是一个控件。 ---- */
+  /* ---- 输入行。整行就是一条终端提示符，不是一个控件。
+     给到 --step-2（和节号同级）：这是全站唯一能让人动手打字的地方，
+     之前它和脚注一样是 13px，没人看得出可以用。 ---- */
   .ask-form {
     display: flex;
     align-items: baseline;
     gap: 0.5em;
-    padding: 0.55rem 0;
+    padding: 0.75rem 0;
+    font-size: var(--step-2);
     border-top: 1px solid var(--ink);
     border-bottom: 1px solid var(--ink);
   }
@@ -324,18 +333,28 @@ const pinned = ANSWERS.filter((a) => PINNED.includes(a.id));
     color: var(--ink-faint);
     font-size: var(--step--1);
   }
-  .ask-chips { list-style: none; margin: 0; padding: 0; }
-  .ask-chips li + li { margin-top: 0.15rem; }
+  /* 排成一行行跑，不再是竖着的项目符号列表 ——
+     竖列读起来是「还有一堆字」，横排读起来是「这几条可以点」，
+     而且省掉一百多像素的高度。 */
+  .ask-chips {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.6rem;
+  }
 
   .ask-chip {
     all: unset;
     cursor: pointer;
     color: var(--ink-soft);
     font: inherit;
-    border-bottom: 1px solid transparent;
+    font-size: var(--step--1);
+    border-bottom: 1px solid var(--line);
   }
-  .ask-chip::before { content: '\2022'; color: var(--line-strong); margin-right: 0.6em; }
-  .ask-chip:hover { color: var(--red); }
+  .ask-chip::before { content: '\2022'; color: var(--red); margin-right: 0.55em; }
+  .ask-chip:hover { color: var(--red); border-bottom-color: var(--red); }
   .ask-chip:focus-visible { outline: 1px solid var(--red); outline-offset: 2px; }
 
   .ask-chip-static a { color: var(--red); }
@@ -347,5 +366,7 @@ const pinned = ANSWERS.filter((a) => PINNED.includes(a.id));
 
   @media (max-width: 640px) {
     .ask { font-size: var(--step--1); line-height: 1.8; }
+    /* 22px 的提示语在 375px 上要被截断，降一级让整句读得完 */
+    .ask-form { font-size: var(--step-1); }
   }
 </style>

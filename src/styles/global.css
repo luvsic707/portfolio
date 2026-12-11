@@ -161,6 +161,21 @@ button {
   font-variant-numeric: tabular-nums;
 }
 
+/* 只给读屏器看的文字。原来只在 AskTerminal 的局部样式里定义过，
+   跑带也要用，所以提到全局（AskTerminal 里那份留着，不影响）。 */
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* 细分隔线 */
 .rule {
   height: 1px;
@@ -168,18 +183,27 @@ button {
   border: 0;
 }
 
-/* 章节标题：编号在前，规矩，不带箭头 */
+/* 章节标题：全站一个处理，和 /info 的 .blk-head 同一条。
+   原来是 11px 大写，和表单标签一个字号 —— 首页 hero 之下
+   没有一个字超过 13px，整页从第二屏起就是一条平线。
+   22px 是字阶里留给节号的那一级（--step-2 的注释写着）。 */
 .section-label {
-  font-size: var(--step--1);
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-family: var(--font-mono);
+  font-size: var(--step-2);
+  font-weight: 500;
+  letter-spacing: 0.01em;
   color: var(--ink);
   display: flex;
   align-items: baseline;
-  gap: 0.7em;
-  padding-bottom: 0.35rem;
+  gap: 0.6em;
+  padding-bottom: 0.65rem;
   border-bottom: 1px solid var(--ink);
+}
+
+.section-label .index {
+  font-size: var(--step--1);
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
 }
 
 /* ============================================================

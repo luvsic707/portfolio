@@ -1,0 +1,101 @@
+---
+/* 满宽跑带。
+   首页 hero 之下原来没有一个元素跳出 .wrap，三段同宽同字号，
+   滚起来像三张并排的 A4。这条带子是节拍器：它满宽、它会动，
+   专门放在两块重内容之间让眼睛空一下。
+
+   规矩和这一站其他地方一样 —— 没有框、没有圆角、没有阴影，
+   边界只有上下两条 1px 线。装饰在这一站只有一种通过方式：
+   会动，且报真数。所以带子里跑的全是真实的东西（件数、年份、
+   地点、学科），不是填充用的词。 */
+
+interface Props {
+  items: string[];
+  /* 一圈跑完的秒数。越长越慢 —— 这是背景节奏，不是动画表演 */
+  duration?: number;
+  /* 'rtl' 向左跑（默认），'ltr' 向右 —— 两条带子反向更像机器 */
+  direction?: 'rtl' | 'ltr';
+}
+
+const { items, duration = 60, direction = 'rtl' } = Astro.props;
+
+/* 跑带要无缝：同一串内容排两遍，整条平移自身宽度的一半，
+   走到一半时第二份正好落在第一份原来的位置上。 */
+const run = [...items, ...items];
+---
+
+<div
+  class="ticker"
+  style={`--tick-dur:${duration}s; --tick-dir:${direction === 'ltr' ? 'reverse' : 'normal'}`}
+>
+  <div class="ticker-run" aria-hidden="true">
+    {run.map((t) => (
+      <span class="ticker-item mono">
+        {t}<span class="ticker-dot">&bull;</span>
+      </span>
+    ))}
+  </div>
+
+  {/* 屏幕阅读器读这一份就够了，上面那条是同样内容跑两遍 */}
+  <p class="vh">{items.join(' · ')}</p>
+</div>
+
+<style>
+  .ticker {
+    /* 它是 <main> 的直接子元素，而 main 没有 max-width 也没有 padding ——
+       所以 width:100% 就已经满宽了。不用 100vw + 负边距那套：
+       100vw 含滚动条宽度，会多顶出十几像素的横向滚动。
+       内容的留白来自 .wrap 的 padding，这条带子不进 .wrap，
+       所以它是整页唯一碰到两边的东西。 */
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    padding-block: 0.7rem;
+    border-top: 1px solid var(--line-strong);
+    border-bottom: 1px solid var(--line-strong);
+    /* 自己不带外边距：它坐在两段之间的接缝上，上下的空由两边
+       section 的 padding 给。带了外边距就会和 padding 叠起来，
+       上面 224px、下面 96px，一眼就歪。 */
+    margin-block: 0;
+  }
+
+  .ticker-run {
+    display: flex;
+    width: max-content;
+    animation: ticker-roll var(--tick-dur) linear infinite;
+    animation-direction: var(--tick-dir);
+  }
+
+  /* 悬停时停下来，让人能读清正在跑过去的那条 */
+  .ticker:hover .ticker-run { animation-play-state: paused; }
+
+  .ticker-item {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    font-size: var(--step--1);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+
+  .ticker-dot {
+    margin-inline: 1.4em;
+    color: var(--red);
+    /* 点比字小一号：它是分隔，不是内容 */
+    font-size: 0.85em;
+    line-height: 1;
+  }
+
+  @keyframes ticker-roll {
+    from { transform: translate3d(0, 0, 0); }
+    to   { transform: translate3d(-50%, 0, 0); }
+  }
+
+  /* 关掉动效：不跑，居中摆一行，跑出边的裁掉。
+     信息不丢 —— 同样的数字在 /info 的那行 tally 里全有。 */
+  @media (prefers-reduced-motion: reduce) {
+    .ticker-run { animation: none; justify-content: center; width: 100%; }
+  }
+</style>
