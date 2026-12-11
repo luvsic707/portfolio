@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { Image } from 'astro:assets';
 /* 托盘那张自拍（portrait.webp）留在 assets 里没删，想换回去改这一行就行 */
-import figure from '../assets/idle-figure.png';
+import figure from '../assets/idle-figure-print.png';
 
 /* ── 这一页的内容全部在这里改，下面的模板不用动 ───────────────── */
 
@@ -274,16 +274,18 @@ const revised = new Date().toISOString().slice(0, 10);
            CSS 画的，跟呼吸同步缩放 —— 影子跟着body一起动，站立才落地。 -->
       <div class="id-block">
         <figure class="portrait">
-          <div class="idle">
-            <Image
-              class="idle-body"
-              src={figure}
-              alt="Jane Pu, standing — a 3D character render in a leather jacket and plaid scarf"
-              widths={[360, 575, 1150]}
-              sizes="(max-width: 760px) 52vw, 26vw"
-              loading="eager"
-            />
-            <span class="idle-shadow" aria-hidden="true"></span>
+          <div class="idle" data-idle>
+            <div class="idle-actor" data-actor>
+              <Image
+                class="idle-body"
+                src={figure}
+                alt="Jane Pu, standing — a halftoned character render in a leather jacket and plaid scarf"
+                widths={[290, 575, 1150]}
+                sizes="(max-width: 760px) 46vw, 20vw"
+                loading="eager"
+              />
+              <span class="idle-shadow" aria-hidden="true"></span>
+            </div>
           </div>
         </figure>
 
@@ -812,65 +814,58 @@ const revised = new Date().toISOString().slice(0, 10);
     top: calc(var(--nav-h, 3.4rem) + 1.5rem);
   }
 
-  /* ---- 待机 ----
-     人是 1:2.5 的竖条，不能像原来那张托盘照一样按栏宽铺满 ——
-     那样一个人会有一千多像素高。改成按高度定尺寸，宽度自己跟。 */
-  /* width:fit-content 是关键 —— 不收窄的话这一块有整栏那么宽，
-     影子那个 46% 就按栏宽算，摊出去比人还宽一圈。 */
+  /* ---- 角色 ----
+     .idle 是舞台，整栏宽；.idle-actor 是角色，在舞台里左右走。
+     人是 1:2.5 的竖条，所以按高度定尺寸 —— 按栏宽铺满的话
+     一个人会有一千多像素高。宽度自己跟，剩下的就是她的活动范围。 */
   .idle {
     position: relative;
-    display: flex;
-    justify-content: center;
-    width: fit-content;
-    margin-inline: auto;
-    /* 影子贴在脚下，给它留出这点位置 */
+    width: 100%;
+    /* 高度由角色撑开；padding 给脚下的影子留位置 */
     padding-bottom: 1.1rem;
+  }
+
+  /* 不能用 margin:auto 居中 —— 居中之后 translateX 是在居中位置之上
+     再加偏移，她能从右边走出去半个舞台。位置完全交给 JS：
+     起始落在 travel/2，就是居中，不靠 margin。 */
+  .idle-actor {
+    position: relative;
+    width: fit-content;
+    will-change: transform;
   }
 
   .portrait :global(img.idle-body) {
     display: block;
     width: auto;
-    height: clamp(20rem, 42vh, 34rem);
+    height: clamp(24rem, 60vh, 40rem);
     max-width: 100%;
     object-fit: contain;
-    transform-origin: 50% 100%;      /* 脚不动，呼吸从脚底往上推 */
-    animation: idle-breathe 4.6s ease-in-out infinite;
+    transform-origin: 50% 100%;      /* 脚不动，所有动作从脚底发生 */
   }
 
-  /* 脚下那圈接触影 —— 没有它人是浮着的。
-     跟呼吸反向：人起来一点，影子就小一点、淡一点。 */
+  /* 脚下那圈接触影 —— 没有它人是浮着的 */
   .idle-shadow {
     position: absolute;
     left: 50%;
-    bottom: 0.45rem;
+    bottom: -0.55rem;
     width: 46%;
     height: 1.1rem;
-    translate: -50% 0;
+    margin-left: -23%;
     border-radius: 50%;
+    transform-origin: 50% 50%;
     background: radial-gradient(
       closest-side,
       color-mix(in srgb, var(--ink) 26%, transparent) 0%,
       color-mix(in srgb, var(--ink) 12%, transparent) 55%,
       transparent 100%
     );
-    animation: idle-shadow 4.6s ease-in-out infinite;
   }
 
-  /* 幅度要小。待机不是动画表演，是「这东西是活的」那一点点迹象：
-     抬 4px、纵向拉 0.3%，再多就成了呼吸困难。 */
-  @keyframes idle-breathe {
-    0%, 100% { transform: translateY(0)    scaleY(1); }
-    50%      { transform: translateY(-4px) scaleY(1.003); }
-  }
-
-  @keyframes idle-shadow {
-    0%, 100% { transform: scale(1);    opacity: 1; }
-    50%      { transform: scale(0.93); opacity: 0.8; }
-  }
-
+  /* JS 没跑起来、或者用户关了动效 —— 退回一个静止站姿，什么都不动 */
   @media (prefers-reduced-motion: reduce) {
-    .portrait :global(img.idle-body),
-    .idle-shadow { animation: none; }
+    .idle-actor { transform: none !important; }
+    .portrait :global(img.idle-body) { transform: none !important; }
+    .idle-shadow { transform: none !important; }
   }
 
   @media (max-width: 760px) {
@@ -878,8 +873,8 @@ const revised = new Date().toISOString().slice(0, 10);
       grid-template-columns: minmax(0, 1fr);
       gap: clamp(1.25rem, 5vw, 2rem);
     }
-    .portrait { align-self: start; }
-    .portrait :global(img.idle-body) { height: clamp(17rem, 44vh, 24rem); }
+    .portrait { align-self: start; position: static; }
+    .portrait :global(img.idle-body) { height: clamp(19rem, 46vh, 28rem); }
   }
 
   .slug-line {
@@ -1071,3 +1066,132 @@ const revised = new Date().toISOString().slice(0, 10);
   @media (max-width: 480px) {
   }
 </style>
+
+<script>
+  /* ---- 角色的待机行为 ----
+     只有一张图，所以没有走路的分解帧。能做的是让这一张「有重量」：
+     走的时候上下颠、往行进方向倾一点；到边上停一会儿再折返；
+     鼠标靠近就停下来朝你偏过来；点一下会跳。
+     角色是正面像，左右镜像没有意义（正面翻过来还是正面），
+     所以方向感全靠倾斜和颠簸，不靠 scaleX。 */
+
+  type Mode = 'walk' | 'rest';
+
+  const stage = document.querySelector<HTMLElement>('[data-idle]');
+  const actor = document.querySelector<HTMLElement>('[data-actor]');
+  const body = actor?.querySelector<HTMLElement>('.idle-body') ?? null;
+  const shadow = actor?.querySelector<HTMLElement>('.idle-shadow') ?? null;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (stage && actor && body && shadow && !reduced.matches) {
+    const SPEED = 26;          // px/s —— 慢。这是待机，不是赶路
+    const CADENCE = 2.6;       // 每秒踏几步
+    const BOB = 7;             // 走路时上下的幅度
+    const LEAN = 2.4;          // 往行进方向倾多少度
+    const BREATHE = 4.6;       // 站着时呼吸一轮的秒数
+
+    let travel = 0;            // 舞台减去角色，剩下能走的距离
+    let placed = false;
+    const measure = () => {
+      travel = Math.max(0, stage.clientWidth - actor.offsetWidth);
+      // 第一次量完先把她放到正中间，之后换屏幕尺寸只做收边
+      x = placed ? Math.min(x, travel) : travel / 2;
+      placed = true;
+    };
+
+    let x = 0;                 // 距舞台左边的距离
+    let dir: 1 | -1 = 1;
+    let mode: Mode = 'rest';
+    let until = 0;             // 当前状态保持到什么时候
+    let lean = 0;              // 平滑后的倾角
+    let hop = 0;               // 点击后的跳跃余量
+    let pointer: number | null = null;   // 鼠标在舞台里的横向位置
+
+    const rand = (lo: number, hi: number) => lo + Math.random() * (hi - lo);
+
+    const retarget = (now: number) => {
+      if (mode === 'walk') {
+        mode = 'rest';
+        until = now + rand(1.4, 3.6);
+      } else {
+        mode = 'walk';
+        until = now + rand(1.8, 4.2);
+        // 走到头了就必须往回，否则随机挑边
+        if (x <= 1) dir = 1;
+        else if (x >= travel - 1) dir = -1;
+        else dir = Math.random() < 0.5 ? -1 : 1;
+      }
+    };
+
+    let last = performance.now() / 1000;
+    let t0 = last;
+
+    const frame = (ms: number) => {
+      const now = ms / 1000;
+      const dt = Math.min(0.05, now - last);   // 切后台回来不要跳一大步
+      last = now;
+      const t = now - t0;
+
+      // 鼠标在舞台上 —— 停下来，朝鼠标偏过去
+      const watching = pointer !== null;
+
+      if (!watching) {
+        if (now > until) retarget(now);
+        if (mode === 'walk' && travel > 0) {
+          x += dir * SPEED * dt;
+          if (x <= 0) { x = 0; dir = 1; retarget(now); }
+          if (x >= travel) { x = travel; dir = -1; retarget(now); }
+        }
+      }
+
+      const walking = mode === 'walk' && !watching && travel > 0;
+
+      // 目标倾角：走路时朝行进方向，被看着时朝鼠标，否则站直
+      let target = 0;
+      if (watching) {
+        const mid = x + actor.offsetWidth / 2;
+        target = Math.max(-1, Math.min(1, (pointer! - mid) / (stage.clientWidth / 2))) * LEAN;
+      } else if (walking) {
+        target = dir * LEAN;
+      }
+      lean += (target - lean) * Math.min(1, dt * 6);
+
+      // 跳：一条抛物线，自己衰减掉
+      hop = Math.max(0, hop - dt);
+      const hopLift = hop > 0 ? Math.sin((1 - hop / 0.45) * Math.PI) * 26 : 0;
+
+      // 走路是踏步的颠簸，站着是呼吸 —— 两种节奏，不是同一个东西
+      const step = walking ? Math.abs(Math.sin(t * Math.PI * CADENCE)) : 0;
+      const breath = Math.sin((t / BREATHE) * Math.PI * 2);
+      const lift = walking ? step * BOB : (breath * 0.5 + 0.5) * 4;
+      const squash = walking ? 1 - step * 0.012 : 1 + breath * 0.0015;
+
+      actor.style.transform = `translateX(${x.toFixed(2)}px)`;
+      body.style.transform =
+        `translateY(${(-lift - hopLift).toFixed(2)}px) rotate(${lean.toFixed(2)}deg) scaleY(${squash.toFixed(4)})`;
+
+      // 影子跟着：人越高，影子越小越淡
+      const air = (lift + hopLift) / (BOB + 26);
+      shadow.style.transform = `scale(${(1 - air * 0.5).toFixed(3)})`;
+      shadow.style.opacity = String((1 - air * 0.45).toFixed(3));
+
+      requestAnimationFrame(frame);
+    };
+
+    const onMove = (e: PointerEvent) => {
+      pointer = e.clientX - stage.getBoundingClientRect().left;
+    };
+
+    stage.addEventListener('pointerenter', onMove);
+    stage.addEventListener('pointermove', onMove);
+    stage.addEventListener('pointerleave', () => {
+      pointer = null;
+      until = 0;               // 松手就重新决定下一步
+    });
+    stage.addEventListener('pointerdown', () => { hop = 0.45; });
+
+    measure();
+    addEventListener('resize', measure);
+    requestAnimationFrame(frame);
+  }
+</script>
