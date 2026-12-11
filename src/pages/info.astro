@@ -297,15 +297,22 @@ const revised = new Date().toISOString().slice(0, 10);
                简历第一句给的是可核验的事实：两套完整识别系统、30%、20%、
                一张商业发行单曲的署名。这一页第一眼也该是这些。 -->
           <div class="id-about">
+            <!-- 本来是一整块九行的大字，行距 1.25，糊成一坨。
+                 它其实是三件事，按三件事拆：我是谁／做成过什么／现在在做什么。 -->
             <p class="lede">
               I'm Jane Pu, also known as Red Thread — a multidisciplinary designer and
               creative marketer in Toronto, with a Master of Digital Media from
-              Northeastern. I've built two complete visual identity systems from
-              research through production — one onto retail shelves in Beijing, one across
-              a company's 30th anniversary — lifted brand recognition 30%, grew audience
-              reach 20%, and hold credited artwork on a commercially released single.
-              Right now I run the weekly content for two companies, one consumer brand and
-              one app.
+              Northeastern.
+            </p>
+            <p class="lede">
+              I've built two complete visual identity systems from research through
+              production — one onto retail shelves in Beijing, one across a company's
+              30th anniversary — lifted brand recognition 30%, grew audience reach 20%,
+              and hold credited artwork on a commercially released single.
+            </p>
+            <p class="lede">
+              Right now I run the weekly content for two companies, one consumer brand
+              and one app.
             </p>
             <div class="id-detail">
               <p class="prose">
@@ -842,6 +849,12 @@ const revised = new Date().toISOString().slice(0, 10);
      一开始把开场句挤在半栏里，427px 装 23px 的字一行只有十八个字符，
      读起来像被掐着脖子 —— 大字要宽，这是它大的前提。 */
   .id-about { margin-top: clamp(1.5rem, 3.5vw, 2.5rem); }
+
+  /* 开场拆成三段。只在这一块改行距 —— .lede 全站共用，
+     Published 那节也在用，不能为了这里把别处一起动了。
+     2.1rem 的字顶着 1.25 的行距最挤，放开一点就透气了。 */
+  .id-about .lede { line-height: 1.32; }
+  .id-about .lede + .lede { margin-top: clamp(0.8rem, 1.8vw, 1.25rem); }
 
   .id-detail {
     display: grid;

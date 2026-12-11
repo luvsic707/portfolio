@@ -7,10 +7,9 @@ const isInfo = path.startsWith('/info');
 <header class="nav" data-nav>
   <div class="nav-inner wrap">
 
-    <a href="/" class="brand" aria-label="Red Thread Rehab — home">
+    <a href="/" class="brand" aria-label="Red Thread — home">
       <span class="brand-mark" aria-hidden="true"></span>
       <span class="brand-name">RED&nbsp;THREAD</span>
-      <span class="brand-sub">REHAB</span>
     </a>
 
     <nav class="links" aria-label="Main">
@@ -161,13 +160,11 @@ const isInfo = path.startsWith('/info');
 
   /* 压在深色开屏上时字翻浅。纸色一浮出来就不需要了，收回墨色。 */
   .nav.on-dark:not(.is-stuck) .brand-name { color: var(--paper); }
-  .nav.on-dark:not(.is-stuck) .brand-sub,
   .nav.on-dark:not(.is-stuck) .link { color: color-mix(in srgb, var(--paper) 72%, transparent); }
   .nav.on-dark:not(.is-stuck) .link:hover,
   .nav.on-dark:not(.is-stuck) .link.on { color: var(--paper); }
 
   .brand-name,
-  .brand-sub,
   .link { transition: color 0.3s var(--ease); }
 
   .brand,
