@@ -5,7 +5,7 @@ import ProjectCard from '../components/ProjectCard.astro';
 import AskTerminal from '../components/AskTerminal.astro';
 import Ticker from '../components/Ticker.astro';
 import { CATEGORIES } from '../content.config';
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import portrait from '../assets/portrait.webp';
 
 const all = (await getCollection('projects'))
@@ -14,19 +14,27 @@ const all = (await getCollection('projects'))
 
 const featured = all.filter((p) => p.data.featured).slice(0, 4);
 
-/* 两条跑带的内容。两条都是真数，不是填充词 ——
-   这一站唯一通过审查的装饰是 hero 里那块 telemetry，
-   因为它会动且报真数。带子走同一条规矩。 */
+/* 两条跑带的内容。它们首先是索引，每一条都点得进去，
+   其次才是会动的带子 —— 只会动、不能用的东西在这一页没有位置。
 
-/* 带子一：全部作品名。四件精选之后紧跟着它 ——
-   它的本职就是说「不止这四件」，顺便把人推向 /work。 */
-const titles = all.map((p) => p.data.title);
+   带子一：全部作品，带封面。四件精选之后紧跟着它 ——
+   首页除了那四件，这是唯一能直接够到其余作品的地方。
+   封面在构建时就压好（360px 够弹出框用了），不走运行时。 */
+const works = await Promise.all(
+  all.map(async (p) => ({
+    label: p.data.title,
+    href: `/work/${p.id}`,
+    cover: p.data.cover
+      ? (await getImage({ src: p.data.cover, width: 360, format: 'webp', quality: 72 })).src
+      : undefined,
+  }))
+);
 
-/* 带子二：真实件数。和 /info 底下那行 tally 同源。 */
+/* 带子二：真实件数，每一条点进那一类的筛选。和 /info 底下那行 tally 同源。 */
 const catTally = CATEGORIES
   .map((c) => ({ c, n: all.filter((p) => p.data.categories.includes(c)).length }))
   .filter((d) => d.n > 0)
-  .map((d) => `${d.c} ${d.n}`);
+  .map((d) => ({ label: `${d.c} ${d.n}`, href: `/work?cat=${encodeURIComponent(d.c)}` }));
 
 const years = all
   .map((p) => Number(String(p.data.year).slice(0, 4)))
@@ -34,9 +42,11 @@ const years = all
 
 const tally = [
   ...catTally,
-  `${all.length} published`,
-  years.length ? `${Math.min(...years)}—${Math.max(...years)}` : '',
-].filter(Boolean);
+  { label: `${all.length} published`, href: '/work' },
+  ...(years.length
+    ? [{ label: `${Math.min(...years)}—${Math.max(...years)}`, href: '/work' }]
+    : []),
+];
 
 /* 分享卡的图。项目页早就有了，首页一直没有 —— 可首页才是贴得最多的那个
    链接（LinkedIn 的 Featured、私信、简历页脚）。没有 og:image 的时候，
@@ -144,17 +154,18 @@ const shareImage = featured[0]?.data.cover?.src ?? all[0]?.data.cover?.src;
     </div>
   </section>
 
-  <!-- 间奏一：全部作品名跑过去。紧跟四件精选 ——
-       它说的是「不止这四件」，顺手把人推向 /work。 -->
-  <Ticker items={titles} duration={75} />
+  <!-- 间奏一：全部作品的索引。悬停弹封面，点进项目页。
+       紧跟四件精选 —— 它说的是「不止这四件」，而且真能够到。 -->
+  <Ticker items={works} duration={75} label="All work" />
 
   <!-- ==================== 问答 ====================
        放在作品网格之后：看完四件精选，下一个念头就是「那还做过什么」。
        答案全是手写的，匹配在浏览器里做，没有请求也没有账单。 -->
   <AskTerminal />
 
-  <!-- 间奏二：真实件数，反向跑。两条带子方向相反，像机器不像横幅。 -->
-  <Ticker items={tally} duration={55} direction="ltr" />
+  <!-- 间奏二：按门类的真实件数，反向跑，每条点进那一类的筛选。
+       两条带子方向相反，像机器不像横幅。 -->
+  <Ticker items={tally} duration={55} direction="ltr" label="Work by category" />
 
   <!-- ==================== 简述 ==================== -->
   <section class="section about">

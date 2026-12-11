@@ -1,52 +1,70 @@
 ---
-/* 满宽跑带。
-   首页 hero 之下原来没有一个元素跳出 .wrap，三段同宽同字号，
-   滚起来像三张并排的 A4。这条带子是节拍器：它满宽、它会动，
-   专门放在两块重内容之间让眼睛空一下。
+/* 满宽跑带 —— 但它首先是一个索引，其次才是一条会动的带子。
+   第一版只会跑、只分割板块，看得见拿不到任何东西，所以重做：
+   带子里每一条都是链接，鼠标停上去整条暂停，悬停某一条就弹出
+   它的封面，点下去进项目页。首页除了那四件精选之外，这是唯一
+   一个能直接够到其余作品的地方。
 
    规矩和这一站其他地方一样 —— 没有框、没有圆角、没有阴影，
-   边界只有上下两条 1px 线。装饰在这一站只有一种通过方式：
-   会动，且报真数。所以带子里跑的全是真实的东西（件数、年份、
-   地点、学科），不是填充用的词。 */
+   边界只有上下两条 1px 线。 */
+
+export interface TickItem {
+  label: string;
+  href: string;
+  /* 有封面就带预览；没有就只是链接 */
+  cover?: string;
+}
 
 interface Props {
-  items: string[];
+  items: TickItem[];
   /* 一圈跑完的秒数。越长越慢 —— 这是背景节奏，不是动画表演 */
   duration?: number;
   /* 'rtl' 向左跑（默认），'ltr' 向右 —— 两条带子反向更像机器 */
   direction?: 'rtl' | 'ltr';
+  label: string;
 }
 
-const { items, duration = 60, direction = 'rtl' } = Astro.props;
+const { items, duration = 60, direction = 'rtl', label } = Astro.props;
 
-/* 跑带要无缝：同一串内容排两遍，整条平移自身宽度的一半，
-   走到一半时第二份正好落在第一份原来的位置上。 */
-const run = [...items, ...items];
+const hasCover = items.some((i) => i.cover);
 ---
 
-<div
+<nav
   class="ticker"
+  aria-label={label}
+  data-ticker
+  data-peek={hasCover ? '' : undefined}
   style={`--tick-dur:${duration}s; --tick-dir:${direction === 'ltr' ? 'reverse' : 'normal'}`}
 >
-  <div class="ticker-run" aria-hidden="true">
-    {run.map((t) => (
-      <span class="ticker-item mono">
-        {t}<span class="ticker-dot">&bull;</span>
-      </span>
+  <div class="ticker-run" data-run>
+    {/* 第一份是真链接，键盘能走。第二份只为接缝无缝，
+        对读屏器和 Tab 键都不存在。 */}
+    {items.map((it) => (
+      <a class="ticker-item mono" href={it.href} data-cover={it.cover}>
+        {it.label}<span class="ticker-dot" aria-hidden="true">&bull;</span>
+      </a>
     ))}
+    <span aria-hidden="true" class="ticker-dupe">
+      {items.map((it) => (
+        <a class="ticker-item mono" href={it.href} tabindex="-1" data-cover={it.cover}>
+          {it.label}<span class="ticker-dot">&bull;</span>
+        </a>
+      ))}
+    </span>
   </div>
 
-  {/* 屏幕阅读器读这一份就够了，上面那条是同样内容跑两遍 */}
-  <p class="vh">{items.join(' · ')}</p>
-</div>
+  {hasCover && (
+    <figure class="ticker-peek" data-peek-box aria-hidden="true">
+      <img data-peek-img alt="" decoding="async" />
+    </figure>
+  )}
+</nav>
 
 <style>
   .ticker {
     /* 它是 <main> 的直接子元素，而 main 没有 max-width 也没有 padding ——
        所以 width:100% 就已经满宽了。不用 100vw + 负边距那套：
-       100vw 含滚动条宽度，会多顶出十几像素的横向滚动。
-       内容的留白来自 .wrap 的 padding，这条带子不进 .wrap，
-       所以它是整页唯一碰到两边的东西。 */
+       100vw 含滚动条宽度，会多顶出十几像素的横向滚动。 */
     position: relative;
     width: 100%;
     overflow: hidden;
@@ -54,8 +72,7 @@ const run = [...items, ...items];
     border-top: 1px solid var(--line-strong);
     border-bottom: 1px solid var(--line-strong);
     /* 自己不带外边距：它坐在两段之间的接缝上，上下的空由两边
-       section 的 padding 给。带了外边距就会和 padding 叠起来，
-       上面 224px、下面 96px，一眼就歪。 */
+       section 的 padding 给。 */
     margin-block: 0;
   }
 
@@ -66,8 +83,11 @@ const run = [...items, ...items];
     animation-direction: var(--tick-dir);
   }
 
-  /* 悬停时停下来，让人能读清正在跑过去的那条 */
-  .ticker:hover .ticker-run { animation-play-state: paused; }
+  .ticker-dupe { display: flex; }
+
+  /* 停下来才点得中。键盘走到里面也停。 */
+  .ticker:hover .ticker-run,
+  .ticker:focus-within .ticker-run { animation-play-state: paused; }
 
   .ticker-item {
     display: inline-flex;
@@ -77,8 +97,13 @@ const run = [...items, ...items];
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--ink-soft);
+    text-decoration: none;
     white-space: nowrap;
+    transition: color 0.12s;
   }
+
+  .ticker-item:hover { color: var(--red); }
+  .ticker-item:focus-visible { outline: 1px solid var(--red); outline-offset: 3px; }
 
   .ticker-dot {
     margin-inline: 1.4em;
@@ -93,9 +118,82 @@ const run = [...items, ...items];
     to   { transform: translate3d(-50%, 0, 0); }
   }
 
-  /* 关掉动效：不跑，居中摆一行，跑出边的裁掉。
-     信息不丢 —— 同样的数字在 /info 的那行 tally 里全有。 */
+  /* ---- 悬停弹出的封面 ----
+     跟着指针走，压在带子上方。没有框没有阴影，就是一张图落在纸上，
+     和作品卡一个处理。 */
+  .ticker-peek {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 40;
+    margin: 0;
+    width: clamp(11rem, 17vw, 15rem);
+    pointer-events: none;
+    opacity: 0;
+    transform: translate3d(-50%, -115%, 0) scale(0.96);
+    transition: opacity 0.14s, transform 0.14s;
+  }
+
+  .ticker-peek.is-on { opacity: 1; transform: translate3d(-50%, -115%, 0) scale(1); }
+
+  .ticker-peek img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    background: var(--paper);
+  }
+
+  /* 关掉动效：不跑，也不弹封面。链接照旧能点。 */
   @media (prefers-reduced-motion: reduce) {
-    .ticker-run { animation: none; justify-content: center; width: 100%; }
+    .ticker-run { animation: none; }
+    .ticker-peek { display: none; }
+  }
+
+  /* 触屏没有悬停，预览永远不会出现 —— 别占住指针 */
+  @media (hover: none) {
+    .ticker-peek { display: none; }
   }
 </style>
+
+<script>
+  for (const bar of document.querySelectorAll<HTMLElement>('[data-ticker][data-peek]')) {
+    const box = bar.querySelector<HTMLElement>('[data-peek-box]');
+    const img = bar.querySelector<HTMLImageElement>('[data-peek-img]');
+    if (!box || !img) continue;
+    if (!matchMedia('(hover: hover) and (pointer: fine)').matches) continue;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) continue;
+
+    let raf = 0, x = 0, y = 0;
+
+    const place = () => {
+      raf = 0;
+      box.style.top = `${y}px`;
+      box.style.left = `${x}px`;
+    };
+
+    bar.addEventListener('pointermove', (e) => {
+      x = e.clientX;
+      y = e.clientY;
+      if (!raf) raf = requestAnimationFrame(place);
+    }, { passive: true });
+
+    bar.addEventListener('pointerover', (e) => {
+      const a = (e.target as HTMLElement)?.closest<HTMLElement>('[data-cover]');
+      const src = a?.dataset.cover;
+      if (!src) return;
+      /* 换图的时候先不显示，免得上一张拉伸成这一张 */
+      if (img.getAttribute('src') !== src) img.src = src;
+      box.classList.add('is-on');
+    });
+
+    bar.addEventListener('pointerout', (e) => {
+      const to = e.relatedTarget as Node | null;
+      if (to && bar.contains(to) && (to as HTMLElement).closest?.('[data-cover]')) return;
+      box.classList.remove('is-on');
+    });
+
+    bar.addEventListener('pointerleave', () => box.classList.remove('is-on'));
+  }
+</script>
