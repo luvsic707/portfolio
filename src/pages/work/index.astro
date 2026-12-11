@@ -21,7 +21,14 @@ const counts = Object.fromEntries(
 const active = CATEGORIES.filter((c) => counts[c] > 0);
 ---
 
-<Base title="Work — Red Thread">
+{/* 自己的描述和分享图。不写的话这页会继承全站默认那句 —— 和 /info 撞成
+    一模一样的两行，搜索引擎那边就是两条重复结果，发出去也只有一个灰框。
+    分享卡是 tools/make-og.py 画的，加了作品之后重跑一遍，件数就对了。 */}
+<Base
+  title="Work — Red Thread"
+  description={`All ${projects.length} projects, filterable by discipline — brand identity, packaging, games, animation, illustration, AR/VR and tattoo. Each one a full case, research through production.`}
+  image="/og-work.png"
+>
 
   <section class="head-block">
     <div class="wrap">
