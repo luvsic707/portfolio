@@ -548,21 +548,13 @@ const shareImage = featured[0]?.data.cover?.src ?? all[0]?.data.cover?.src;
     height: auto;
   }
 
-  /* 两段并排，不是叠着 —— 叠着的话 62ch 的段落在一条 1000px 的栏里
-     只占一半，右边空一大片。并排之后每段正好落在 measure 上，
-     整节从左通到右。链接横跨两栏，收在底下。 */
-  .about-body {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-    gap: 1.4rem clamp(1.5rem, 3vw, 3rem);
-    align-items: start;
-  }
-
-  .about-body .prose { max-width: none; }
-  .about-more { grid-column: 1 / -1; }
+  /* 两段竖着叠。试过并排 —— 确实把右边那片空填上了，但两段是顺着读的
+     散文，不是并列的条目，拆成两栏之后眼睛要横跳一次才接得上，
+     而且底下又空出一块。右边留白不如读着顺。 */
+  .about-body > * + * { margin-top: 1.4rem; }
 
   .about-more {
-    justify-self: start;
+    display: inline-block;
     color: var(--ink-soft);
     letter-spacing: 0.1em;
     text-transform: none;
