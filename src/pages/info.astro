@@ -828,7 +828,10 @@ const revised = new Date().toISOString().slice(0, 10);
      而技能表才是这一页的主体。 */
   .id-block {
     display: grid;
-    grid-template-columns: minmax(0, 384px) minmax(0, 1fr);
+    /* 左栏不写死宽度 —— 她的宽度是由高度推出来的（见 .idle-plate），
+       窗口一矮她就变窄。栏子写死的话，矮窗口下栏里会空出一大块，
+       人卡在左上角。auto 让栏子贴着她走，任何尺寸下都没有空地。 */
+    grid-template-columns: auto minmax(0, 1fr);
     gap: clamp(1.5rem, 4vw, 3.5rem);
     /* stretch 而不是 start：右栏撑满照片的高度，
        名字钉在顶、元信息带钉在底，中间那段空白于是有了两个端点。
@@ -882,24 +885,27 @@ const revised = new Date().toISOString().slice(0, 10);
      JS 只负责把 canvas 的像素缓冲按 DPR 对上去 —— 不要在 JS 里
      设宽高样式，不然和这里打架。
 
-     顶天立地：按栏宽吃满（22rem ≈ 352px，栏子给了 384px），
-     高度自己按比例长出来 ≈ 886px。窗口不够高的时候 max-height
-     接管 —— 宽度会跟着 aspect-ratio 自己缩回去，不会变形。
+     顶天立地：只给高度，宽度交给 aspect-ratio 自己长。两个上限
+     写在同一个 min() 里：
+       · 100svh − 15rem —— 她头顶上面占掉的（导航 + head-block 的
+         留白 + 横栏 + id-block 的 padding）。减掉之后首屏里她正好
+         从横栏站到屏幕下沿，顶天立地是站满，不是被切掉脚。
+       · 55.4rem —— 等于宽度 22rem（22 × 1289/512）。这是她在宽屏
+         上的封顶。
 
-     那个 15rem 是她头顶上面占掉的：导航 + head-block 的留白 +
-     横栏 + id-block 的 padding。减掉之后首屏里她正好从横栏站到
-     屏幕下沿 —— 顶天立地是站满，不是被切掉脚。
+     不能写成 height + max-width 两条：高度是定值的时候 max-width
+     一生效，框会被压扁而不是等比缩小。合成一个高度上限就没这问题，
+     宽度永远是算出来的。
 
      svh 不是多余的：手机上 100vh 算的是「地址栏收起后」的高度，
      用 vh 的话一进页面就被切掉一截。 */
   .idle-plate,
   .portrait :global(img.idle-still) {
     display: block;
-    width: min(100%, 22rem);
-    height: auto;
+    width: auto;
     aspect-ratio: 512 / 1289;
-    max-height: calc(100vh - 15rem);
-    max-height: calc(100svh - 15rem);
+    height: min(calc(100vh - 15rem), 55.4rem);
+    height: min(calc(100svh - 15rem), 55.4rem);
   }
 
   /* 脚下原来有一圈 CSS 画的接触影，拿掉了（2026-12）。那是给「站在
@@ -920,10 +926,11 @@ const revised = new Date().toISOString().slice(0, 10);
     /* 窄屏是一栏，左右没有别的东西和她对齐 —— 居中 */
     .portrait { align-self: start; position: static; }
     .idle-actor { margin-inline: auto; }
+    /* 同一套：只给高度，17rem 宽 → 17 × 1289/512 ≈ 42.8rem 高 */
     .idle-plate,
     .portrait :global(img.idle-still) {
-      width: min(100%, 17rem);
-      max-height: 64svh;
+      height: min(64vh, 42.8rem);
+      height: min(64svh, 42.8rem);
     }
   }
 
