@@ -607,7 +607,9 @@ const revised = new Date().toISOString().slice(0, 10);
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
     gap: clamp(1.5rem, 4vw, 3.5rem);
     align-items: start;
-    margin-top: clamp(2.5rem, 6vw, 4.5rem);
+    /* 小节之间的呼吸。标题一变大，72px 的间距就不够把两节分开了 ——
+       大标题要有大留白托着，不然它只是变粗，不是变成落点。 */
+    margin-top: clamp(3.5rem, 8vw, 6.5rem);
   }
 
   /* 只有一组的带子（经历）自己占满 */
@@ -618,15 +620,20 @@ const revised = new Date().toISOString().slice(0, 10);
   }
 
   /* 标题 + 它自己那条线。线只有这一组那么宽 —— 是它的边界，
-     所以并排两组各有各的线，一眼看得出是两件事。 */
+     所以并排两组各有各的线，一眼看得出是两件事。
+
+     字号从 --step--1（11px）提到 --step-2（22px）。字阶自己的注释写着
+     「22px 作品名、节号」—— 节标题本来就该在这一档，之前用 11px 是和
+     表单标签一个大小。这一页有四千多像素高、六个小节，标题不比正文
+     大的时候眼睛一路滑到底没有落点，读着就是挤。挤的是层级，不是字号。 */
   .blk-head {
-    margin: 0 0 clamp(1rem, 2.5vw, 1.75rem);
-    padding-bottom: 0.5rem;
+    margin: 0 0 clamp(1.25rem, 3vw, 2.25rem);
+    padding-bottom: 0.65rem;
     border-bottom: 1px solid var(--ink);
     font-family: var(--font-mono);
-    font-size: var(--step--1);
+    font-size: var(--step-2);
     font-weight: 500;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.01em;
     color: var(--ink);
   }
 
@@ -653,7 +660,7 @@ const revised = new Date().toISOString().slice(0, 10);
   .cols-4 {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
-    gap: clamp(0.9rem, 2vw, 1.75rem);
+    gap: clamp(1.25rem, 3vw, 3rem);
   }
 
   .sub-head {
@@ -666,12 +673,14 @@ const revised = new Date().toISOString().slice(0, 10);
     color: var(--ink-faint);
   }
 
+  /* 条目比组标签大一档（11px vs 10px）。之前两者都是 --step--2，
+     一组里标签和内容同样大，看着就是一坨没有头的名单。 */
   .plain {
     list-style: none;
     margin: 0;
     padding: 0;
-    font-size: var(--step--2);
-    line-height: 1.9;
+    font-size: var(--step--1);
+    line-height: 2.05;
     color: var(--ink);
   }
 
