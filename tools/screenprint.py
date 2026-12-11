@@ -116,6 +116,12 @@ def main() -> None:
     ap.add_argument("--points", default=None,
                     help='亮度→墨量曲线，如 "0:1,0.17:0.6,0.5:0.22,1:0.08"。'
                          "给了就直接用原始亮度走曲线，不再做百分位拉伸。")
+    ap.add_argument("--inkmap", action="store_true",
+                    help="不打网点，直接输出墨量图：RGB 是墨量灰度，A 是剪影。"
+                         "给 info 页那个实时制版的 shader 当贴图用 —— 调子曲线"
+                         "留在这儿算一次，shader 只负责画点。")
+    ap.add_argument("--width", type=int, default=0,
+                    help="输出前先按这个宽度缩一下（0 = 不缩）")
     args = ap.parse_args()
 
     im = Image.open(args.src).convert("RGBA")
@@ -130,6 +136,20 @@ def main() -> None:
         ink = np.clip((1.0 - lum) ** args.gamma, 0.0, 1.0)
         ink = args.floor + (1.0 - args.floor) * ink
     ink *= alpha                       # 剪影外面不上墨
+
+    if args.inkmap:
+        out = np.zeros(arr.shape, dtype=np.uint8)
+        grey = np.clip(ink * 255.0, 0, 255).astype(np.uint8)
+        out[..., 0] = out[..., 1] = out[..., 2] = grey
+        out[..., 3] = np.clip(alpha * 255.0, 0, 255).astype(np.uint8)
+        im_out = Image.fromarray(out, "RGBA")
+        if args.width:
+            h = round(im_out.height * args.width / im_out.width)
+            im_out = im_out.resize((args.width, h), Image.LANCZOS)
+        im_out.save(args.dst)
+        print(f"{args.src} -> {args.dst}  {im_out.size}  inkmap  "
+              f"mean_ink={ink.mean():.3f}")
+        return
 
     cover = halftone(ink, args.cell) * alpha
 

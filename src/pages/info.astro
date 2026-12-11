@@ -1,8 +1,19 @@
 ---
 import Base from '../layouts/Base.astro';
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 /* 托盘那张自拍（portrait.webp）留在 assets 里没删，想换回去改这一行就行 */
 import figure from '../assets/idle-figure-print.png';
+import inkSource from '../assets/idle-figure-ink.png';
+
+/* 给 shader 的贴图不走 <Image>，因为它不是拿来显示的 —— 它是制版用的
+   墨量图：RGB 是「这里该上多少墨」，A 是剪影。调子曲线在
+   tools/screenprint.py 里算过一次了（--inkmap），shader 只负责画点。
+   要改脸上留多少墨，改那个 --points，不要改 shader。 */
+const inkMap = await getImage({ src: inkSource, format: 'webp', quality: 86 });
+
+/* 没有 WebGL 时的退路：那张烤好的网点图（cell=4）。只是个 URL 挂在
+   canvas 上，不会被下载，除非 JS 真的用上它。 */
+const stillPrint = await getImage({ src: figure, width: 575, format: 'webp' });
 
 /* ── 这一页的内容全部在这里改，下面的模板不用动 ───────────────── */
 
@@ -273,32 +284,42 @@ const revised = new Date().toISOString().slice(0, 10);
            图是透明底，所以不加框、不垫底，直接站在纸上；脚下那圈影子是
            CSS 画的。
 
-           她试过真的在栏子里来回走（见 git history）—— 只有一张图没有
-           分解帧，走起来像纸片人平移，太逗了。改成人不动、墨动：同一张
-           图印两遍，底下一版压黑当主版，上面一版是红墨。对齐的时候只看得
-           到红色；鼠标一动，两版错开，边上就吐出黑边 —— 就是丝网套印没
-           对准的样子。这才是这张图自己的语言，不是给它硬加的游戏动作。 -->
+           走过两版失败的互动（见 git history）：先是让她在栏子里来回走
+           —— 只有一张图没有分解帧，走起来像纸片人平移；再是两版套印错位
+           —— 动是动了，但没说什么。
+
+           现在这版的网点是**在页面上现制的**，不是预先烤死的图：WebGL
+           按当前的网目距实时打点，所以粗细是连续的。不动的时候网目很粗，
+           人糊成一片红；鼠标一靠近网目就变细，她从网点里长出来。
+           这是这张图自己的话：想看清楚一个人，你得先凑过去。
+
+           剪影是按每个像素卡的（不是按网格），所以不管网目多粗，
+           人的轮廓始终是锐的 —— 粗的是里面，不是边。 -->
       <div class="id-block">
         <figure class="portrait">
           <div class="idle">
             <div class="idle-actor" data-actor>
-              <Image
-                class="idle-body idle-ghost"
-                src={figure}
-                alt=""
-                aria-hidden="true"
-                widths={[290, 575, 1150]}
-                sizes="(max-width: 760px) 46vw, 20vw"
-                loading="eager"
-              />
-              <Image
-                class="idle-body idle-ink"
-                src={figure}
-                alt="Jane Pu, standing — a halftoned character render in a leather jacket and plaid scarf"
-                widths={[290, 575, 1150]}
-                sizes="(max-width: 760px) 46vw, 20vw"
-                loading="eager"
-              />
+              <canvas
+                class="idle-plate"
+                data-plate
+                data-tex={inkMap.src}
+                data-still={stillPrint.src}
+                role="img"
+                aria-label="Jane Pu, standing — a red halftone screenprint that resolves into focus as the pointer comes closer"
+              ></canvas>
+
+              <!-- 没有 JS / 没有 WebGL 的时候退回那张烤好的网点图
+                   （cell=4，就是之前一直在用的那张） -->
+              <noscript>
+                <Image
+                  class="idle-still"
+                  src={figure}
+                  alt="Jane Pu, standing — a halftoned character render in a leather jacket and plaid scarf"
+                  widths={[290, 575, 1150]}
+                  sizes="(max-width: 760px) 46vw, 20vw"
+                />
+              </noscript>
+
               <span class="idle-shadow" aria-hidden="true"></span>
             </div>
           </div>
@@ -846,32 +867,16 @@ const revised = new Date().toISOString().slice(0, 10);
     cursor: crosshair;               /* 告诉鼠标这儿能动，但不是链接 */
   }
 
-  .portrait :global(img.idle-body) {
+  /* 制版台。尺寸由 CSS 定（aspect-ratio 来自原图 512:1289），
+     JS 只负责把 canvas 的像素缓冲按 DPR 对上去 —— 不要在 JS 里
+     设宽高样式，不然和这里打架。 */
+  .idle-plate,
+  .portrait :global(img.idle-still) {
     display: block;
     width: auto;
     height: clamp(24rem, 60vh, 40rem);
     max-width: 100%;
-    object-fit: contain;
-  }
-
-  /* 红墨那一版 —— 正常流里，它定整个框的尺寸 */
-  .portrait :global(img.idle-ink) {
-    position: relative;
-    z-index: 1;
-  }
-
-  /* 主版（黑）—— 叠在红墨下面，完全重合时看不见。
-     JS 只动这一版；两版一错开，黑边就从红的边上露出来。
-     压到 52% 是在两个失败之间找的：再淡就变成了投影，再浓就不像
-     跑版，像把人印了两遍。 */
-  .portrait :global(img.idle-ghost) {
-    position: absolute;
-    left: 0;
-    top: 0;
-    z-index: 0;
-    filter: brightness(0);
-    opacity: 0.52;
-    will-change: transform;
+    aspect-ratio: 512 / 1289;
   }
 
   /* 脚下那圈接触影 —— 没有它人是浮着的 */
@@ -892,9 +897,9 @@ const revised = new Date().toISOString().slice(0, 10);
     );
   }
 
-  /* JS 没跑起来、或者用户关了动效 —— 两版严丝合缝，就是一张静止的红图 */
+  /* 关了动效的人不该被罚着看不见脸 —— 直接给最细的那一档，
+     一张清楚的静图，不做过渡。JS 里读同一个 media query。 */
   @media (prefers-reduced-motion: reduce) {
-    .portrait :global(img.idle-ghost) { transform: none !important; }
     .idle-actor { cursor: auto; }
   }
 
@@ -904,7 +909,8 @@ const revised = new Date().toISOString().slice(0, 10);
       gap: clamp(1.25rem, 5vw, 2rem);
     }
     .portrait { align-self: start; position: static; }
-    .portrait :global(img.idle-body) { height: clamp(19rem, 46vh, 28rem); }
+    .idle-plate,
+    .portrait :global(img.idle-still) { height: clamp(19rem, 46vh, 28rem); }
   }
 
   .slug-line {
@@ -1098,88 +1104,233 @@ const revised = new Date().toISOString().slice(0, 10);
 </style>
 
 <script>
-  /* ---- 套印错位 ----
-     同一张图印两遍：底下一版压成黑的（主版），上面一版是原来的红墨。
-     两版重合的时候只看得到红色 —— 这就是「对准」的状态，页面安静时
-     她是一张完全静止的图。
+  /* ---- 实时制版 ----
+     网点不是预先烤死在图里的，是每帧在 GPU 上现打的 —— 所以网目距
+     可以连续地变，不是几张图在那儿淡入淡出。
 
-     鼠标在这块区域里一动，主版就往鼠标的方向被拽出去几个像素，红的边上
-     吐出黑边，像丝网第二版没套准。离得越远拽得越狠，最多 8px —— 再多
-     就不是没对准，是两张图了。竖向只给横向的 0.35：实际印刷的跑版
-     基本都是横向的（纸走偏），竖向一多就变成投影，整个意思就错了。
+     算法跟 tools/screenprint.py 一模一样，只是搬到了 fragment shader：
+       1. 把像素坐标转 45°（正交网格会和图像本身的横竖结构打架出摩尔纹）
+       2. 吸附到网格，得到这一格的中心
+       3. 在中心附近取四个样求平均，得到这一格该上多少墨
+       4. 半径 = 半个格对角线 × √墨量 —— 开方是因为人眼看的是点的
+          *面积*，直接拿墨量当半径整体会偏重
+       5. 离中心比半径近就是墨，边上 ±0.7px 做抗锯齿
 
-     点一下是「刮一版」：两版猛地错开再弹回去，一个带阻尼的振荡，
-     大概半秒收干净。
+     剪影（t.a）是按**当前像素**取的，不是按格中心 —— 所以网目再粗，
+     人的边缘也是锐的。糊的是里面，不是轮廓。
 
-     没有精确指针的设备（手机）没有 hover，改成跟着滚动慢慢跑版。 */
+     贴图是 --inkmap 出的墨量图，调子曲线已经在 python 里算过了，
+     这里不再碰影调，只管几何。 */
 
-  const field = document.querySelector<HTMLElement>('[data-ink-field]');
-  const actor = document.querySelector<HTMLElement>('[data-actor]');
-  const ghost = actor?.querySelector<HTMLElement>('.idle-ghost') ?? null;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const FINE = 1.3;      // 最细：CSS px。约 83 个点横跨全身，脸是清楚的
+  const COARSE = 12;     // 最粗：约 15 个点横跨全身，只剩一个人形
+  const REACH = 460;     // 鼠标离她多远开始“看得清”，CSS px
+  const INK: [number, number, number] = [0xc8 / 255, 0x10 / 255, 0x2e / 255];
 
-  if (field && actor && ghost && !reduced.matches) {
-    const MAX = 8;        // 最大跑版量，px
-    const REACH = 540;    // 多远算「拽到头」，px
-    const VERT = 0.35;    // 竖向相对横向的比例
+  const VERT = `
+    attribute vec2 a_pos;
+    varying vec2 v_uv;
+    void main() {
+      v_uv = vec2(a_pos.x * 0.5 + 0.5, 0.5 - a_pos.y * 0.5);
+      gl_Position = vec4(a_pos, 0.0, 1.0);
+    }`;
 
-    let tx = 0, ty = 0;   // 目标偏移
-    let cx = 0, cy = 0;   // 当前偏移（追着目标走）
-    let jolt = -1;        // 点击振荡的计时，负数表示没在响
-    let raf = 0;
+  const FRAG = `
+    precision highp float;
+    uniform sampler2D u_tex;
+    uniform vec2  u_size;   // 画布尺寸，设备像素
+    uniform float u_cell;   // 网目距，设备像素
+    uniform vec3  u_ink;
+    varying vec2 v_uv;
 
-    const frame = (ms: number) => {
-      // 追目标：每帧补掉差值的 12%，比线性插值更像纸被拖住
-      cx += (tx - cx) * 0.12;
-      cy += (ty - cy) * 0.12;
+    const float A = 0.78539816;   // 45°
 
-      // 点击：sin 乘指数衰减 —— 猛地弹出去，越摆越小
-      let jx = 0, jy = 0;
-      if (jolt >= 0) {
-        jolt += 1 / 60;
-        const b = Math.sin(jolt * 26) * Math.exp(-jolt * 7);
-        jx = b * 15;
-        jy = b * 4;
-        if (jolt > 0.7) jolt = -1;
-      }
-
-      ghost.style.transform =
-        `translate(${(cx + jx).toFixed(2)}px, ${(cy + jy).toFixed(2)}px)`;
-
-      // 已经追上目标、振荡也停了，就不再排帧 —— 待机时一帧都不烧
-      const settled =
-        Math.abs(tx - cx) < 0.05 && Math.abs(ty - cy) < 0.05 && jolt < 0;
-      raf = settled ? 0 : requestAnimationFrame(frame);
-    };
-
-    const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
-
-    if (matchMedia('(pointer: fine)').matches) {
-      field.addEventListener('pointermove', (e: PointerEvent) => {
-        const r = actor.getBoundingClientRect();
-        const dx = e.clientX - (r.left + r.width / 2);
-        const dy = e.clientY - (r.top + r.height / 2);
-        const d = Math.hypot(dx, dy) || 1;
-        const pull = Math.min(1, d / REACH) * MAX;
-        tx = (dx / d) * pull;
-        ty = (dy / d) * pull * VERT;
-        kick();
-      });
-
-      // 鼠标离开这一屏 —— 两版自己归位
-      field.addEventListener('pointerleave', () => { tx = 0; ty = 0; kick(); });
-    } else {
-      // 手机：没有 hover，用滚动代替 —— 往下读，版越跑越开
-      addEventListener('scroll', () => {
-        // 420 不是随手写的：手机上她占了首屏的大半，滚过 420 她就快出
-        // 画了，跑版量得在这之前走完，不然这个效果等于没发生过
-        const p = Math.min(1, window.scrollY / 420);
-        tx = p * MAX;
-        ty = p * MAX * VERT;
-        kick();
-      }, { passive: true });
+    vec2 spin(vec2 v, float a) {
+      float c = cos(a), s = sin(a);
+      return vec2(v.x * c - v.y * s, v.x * s + v.y * c);
     }
 
-    actor.addEventListener('pointerdown', () => { jolt = 0; kick(); });
+    void main() {
+      vec2 p = v_uv * u_size;
+      vec2 r = spin(p, A);
+      vec2 g = (floor(r / u_cell) + 0.5) * u_cell;   // 这一格的中心（转过的空间里）
+      vec2 q = spin(g, -A);                          // 转回图像空间
+
+      // 四个样求平均 —— 单点采样在粗网目下会抖，整片点忽大忽小
+      float e = u_cell * 0.25;
+      float ink = 0.25 * (
+          texture2D(u_tex, (q + vec2(-e, -e)) / u_size).r
+        + texture2D(u_tex, (q + vec2( e, -e)) / u_size).r
+        + texture2D(u_tex, (q + vec2(-e,  e)) / u_size).r
+        + texture2D(u_tex, (q + vec2( e,  e)) / u_size).r);
+
+      float sil = texture2D(u_tex, v_uv).a;          // 剪影按当前像素，边才锐
+
+      float rmax = u_cell * 0.70710678;              // 半个格对角线
+      float rad  = rmax * sqrt(clamp(ink, 0.0, 1.0));
+      float d    = distance(r, g);
+      float cov  = 1.0 - smoothstep(rad - 0.7, rad + 0.7, d);
+
+      float a = cov * sil;
+      gl_FragColor = vec4(u_ink * a, a);             // 预乘
+    }`;
+
+  const plate = document.querySelector<HTMLCanvasElement>('[data-plate]');
+  const actor = document.querySelector<HTMLElement>('[data-actor]');
+  const field = document.querySelector<HTMLElement>('[data-ink-field]');
+
+  function fallback() {
+    // 没有 WebGL：退回那张烤好的网点图，别留一块空白
+    if (!plate) return;
+    const img = new Image();
+    img.src = plate.dataset.still ?? '';
+    img.alt = plate.getAttribute('aria-label') ?? '';
+    img.className = 'idle-still';
+    plate.replaceWith(img);
+  }
+
+  if (plate && actor && field) {
+    const gl =
+      plate.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false }) as
+        WebGLRenderingContext | null;
+
+    if (!gl) {
+      fallback();
+    } else {
+      const compile = (type: number, src: string) => {
+        const sh = gl.createShader(type)!;
+        gl.shaderSource(sh, src);
+        gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+          throw new Error(gl.getShaderInfoLog(sh) ?? 'shader');
+        }
+        return sh;
+      };
+
+      let prog: WebGLProgram;
+      try {
+        prog = gl.createProgram()!;
+        gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT));
+        gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG));
+        gl.linkProgram(prog);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+          throw new Error(gl.getProgramInfoLog(prog) ?? 'link');
+        }
+      } catch {
+        fallback();
+        throw new Error('halftone shader failed');
+      }
+
+      gl.useProgram(prog);
+
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(prog, 'a_pos');
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+      const uTex = gl.getUniformLocation(prog, 'u_tex');
+      const uSize = gl.getUniformLocation(prog, 'u_size');
+      const uCell = gl.getUniformLocation(prog, 'u_cell');
+      const uInk = gl.getUniformLocation(prog, 'u_ink');
+      gl.uniform3fv(uInk, INK);
+
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      // 512×1289 不是 2 的幂 —— WebGL1 下必须 CLAMP_TO_EDGE 且不能用 mipmap
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.uniform1i(uTex, 0);
+
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+      let ready = false;
+      let w = 0, h = 0, dpr = 1;
+      let near = reduced.matches ? 1 : 0;   // 0 = 最粗，1 = 最细
+      let target = near;
+      let raf = 0;
+      let drawn = -1;
+
+      const resize = () => {
+        dpr = Math.min(2, devicePixelRatio || 1);
+        const r = plate.getBoundingClientRect();
+        const nw = Math.max(1, Math.round(r.width * dpr));
+        const nh = Math.max(1, Math.round(r.height * dpr));
+        if (nw === w && nh === h) return false;
+        w = nw; h = nh;
+        plate.width = w;
+        plate.height = h;
+        gl.viewport(0, 0, w, h);
+        gl.uniform2f(uSize, w, h);
+        drawn = -1;
+        return true;
+      };
+
+      const draw = () => {
+        if (!ready) return;
+        // 平滑一下：near 本身是线性的，用 smoothstep 让两头缓、中间快
+        const e = near * near * (3 - 2 * near);
+        // 网目距最后是设备像素。下限 2.4 是给 1× 屏的：1.3 CSS px 在那儿
+        // 只有 1.3 个设备像素，圆的半径还不到抗锯齿的带宽，整片糊成实色 ——
+        // 看着像图挂了，不像印刷。
+        const cell = Math.max((COARSE + (FINE - COARSE) * e) * dpr, 2.4);
+        if (Math.abs(cell - drawn) < 0.01) return;
+        drawn = cell;
+        gl.uniform1f(uCell, cell);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      };
+
+      const frame = () => {
+        near += (target - near) * 0.14;
+        if (Math.abs(target - near) < 0.002) near = target;
+        draw();
+        raf = near === target ? 0 : requestAnimationFrame(frame);
+      };
+      const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
+
+      const src = new Image();
+      src.crossOrigin = 'anonymous';
+      src.onload = () => {
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 0);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, 0);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+        ready = true;
+        resize();
+        draw();
+      };
+      src.onerror = fallback;
+      src.src = plate.dataset.tex ?? '';
+
+      addEventListener('resize', () => { if (resize()) draw(); }, { passive: true });
+
+      if (!reduced.matches) {
+        if (matchMedia('(pointer: fine)').matches) {
+          // 离得越近，网目越细 —— 鼠标压在她身上就是最细
+          field.addEventListener('pointermove', (ev: PointerEvent) => {
+            const r = plate.getBoundingClientRect();
+            const dx = Math.max(r.left - ev.clientX, 0, ev.clientX - r.right);
+            const dy = Math.max(r.top - ev.clientY, 0, ev.clientY - r.bottom);
+            target = 1 - Math.min(1, Math.hypot(dx, dy) / REACH);
+            kick();
+          });
+          field.addEventListener('pointerleave', () => { target = 0; kick(); });
+        } else {
+          // 手机没有 hover：点一下她清楚四秒，再糊回去
+          let back = 0;
+          actor.addEventListener('pointerdown', () => {
+            target = 1;
+            kick();
+            clearTimeout(back);
+            back = window.setTimeout(() => { target = 0; kick(); }, 4000);
+          });
+        }
+      }
+    }
   }
 </script>
