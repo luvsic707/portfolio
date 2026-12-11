@@ -724,11 +724,12 @@ const revised = new Date().toISOString().slice(0, 10);
     gap: clamp(1.25rem, 3vw, 2.5rem);
   }
 
+  /* 图、名字、线、条目各占各的地方 —— 名字压在网点上读不清，
+     所以带子只放图，组名落在图和线之间。线仍是 .blk-head 那条线，
+     三张带子看着还是同一套零件，不是新引入的一种卡片。 */
   .plate-band {
-    position: relative;
-    /* 线画在带子底下，组名压在线上方 —— 和 .blk-head 一个做法，
-       所以三张带子看着是同一套零件，不是新引入的一种卡片 */
     border-bottom: 1px solid var(--ink);
+    padding-bottom: 0.5rem;
     cursor: crosshair;
   }
 
@@ -736,32 +737,22 @@ const revised = new Date().toISOString().slice(0, 10);
     display: block;
     width: 100%;
     height: clamp(6rem, 11vw, 8.5rem);
+    margin-bottom: 0.7rem;
   }
 
-  /* 组名压在带子左下角 —— 照 karinkiho 的做法，标题住在图里，
-     不是浮在图上面。纸色描边是为了压过网点还能读清。 */
   .plate-label {
-    position: absolute;
-    left: 0;
-    bottom: 0.45rem;
     margin: 0;
-    padding-right: 0.5rem;
     font-size: var(--step--1);
     font-weight: 500;
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--ink);
-    text-shadow:
-      0 0 3px var(--paper), 0 0 3px var(--paper),
-      0 0 6px var(--paper), 0 0 6px var(--paper);
-    pointer-events: none;
   }
 
   .plate-card .plain { margin-top: 0.9rem; }
 
   /* 没有 WebGL：带子收起来，只剩组名和线。信息一个字不少。 */
   .plate-ink.is-dead { display: none; }
-  .plate-ink.is-dead + .plate-label { position: static; padding-top: 0.2rem; }
 
   /* ---- 件数：一行安静的链接 ----
      之前这是一张柱状图，拿掉了 —— 平涂的半调是波点壁纸，不是丝网，
