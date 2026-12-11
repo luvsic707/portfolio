@@ -255,7 +255,7 @@ const revised = new Date().toISOString().slice(0, 10);
 
 <Base title="Info — Red Thread">
 
-  <section class="head-block">
+  <section class="head-block" data-ink-field>
     <div class="wrap">
       <div class="rail">
         <span>PRACTITIONER FILE</span>
@@ -266,18 +266,33 @@ const revised = new Date().toISOString().slice(0, 10);
 
       <!-- 这一页的抬头就是一张标本卡：左边是标本，右边是它的登记信息。
            原先那张是脸被保鲜膜封在超市托盘里的自拍（assets/portrait.webp，
-           文件留着没删）。2026-12 换成一个全身的 3D 角色渲染 —— 站在那儿
-           待机，像角色选择界面。它比托盘那张更适合求职这一页：一眼能看到
-           的是一个人站着，不是一个被包起来的头。
+           文件留着没删）。2026-12 换成一个全身的 3D 角色渲染 —— 站在那儿，
+           像角色选择界面。它比托盘那张更适合求职这一页：一眼能看到的是
+           一个人站着，不是一个被包起来的头。
 
            图是透明底，所以不加框、不垫底，直接站在纸上；脚下那圈影子是
-           CSS 画的，跟呼吸同步缩放 —— 影子跟着body一起动，站立才落地。 -->
+           CSS 画的。
+
+           她试过真的在栏子里来回走（见 git history）—— 只有一张图没有
+           分解帧，走起来像纸片人平移，太逗了。改成人不动、墨动：同一张
+           图印两遍，底下一版压黑当主版，上面一版是红墨。对齐的时候只看得
+           到红色；鼠标一动，两版错开，边上就吐出黑边 —— 就是丝网套印没
+           对准的样子。这才是这张图自己的语言，不是给它硬加的游戏动作。 -->
       <div class="id-block">
         <figure class="portrait">
-          <div class="idle" data-idle>
+          <div class="idle">
             <div class="idle-actor" data-actor>
               <Image
-                class="idle-body"
+                class="idle-body idle-ghost"
+                src={figure}
+                alt=""
+                aria-hidden="true"
+                widths={[290, 575, 1150]}
+                sizes="(max-width: 760px) 46vw, 20vw"
+                loading="eager"
+              />
+              <Image
+                class="idle-body idle-ink"
                 src={figure}
                 alt="Jane Pu, standing — a halftoned character render in a leather jacket and plaid scarf"
                 widths={[290, 575, 1150]}
@@ -815,9 +830,8 @@ const revised = new Date().toISOString().slice(0, 10);
   }
 
   /* ---- 角色 ----
-     .idle 是舞台，整栏宽；.idle-actor 是角色，在舞台里左右走。
      人是 1:2.5 的竖条，所以按高度定尺寸 —— 按栏宽铺满的话
-     一个人会有一千多像素高。宽度自己跟，剩下的就是她的活动范围。 */
+     一个人会有一千多像素高。宽度自己跟着比例走。 */
   .idle {
     position: relative;
     width: 100%;
@@ -825,13 +839,11 @@ const revised = new Date().toISOString().slice(0, 10);
     padding-bottom: 1.1rem;
   }
 
-  /* 不能用 margin:auto 居中 —— 居中之后 translateX 是在居中位置之上
-     再加偏移，她能从右边走出去半个舞台。位置完全交给 JS：
-     起始落在 travel/2，就是居中，不靠 margin。 */
   .idle-actor {
     position: relative;
     width: fit-content;
-    will-change: transform;
+    margin-inline: auto;
+    cursor: crosshair;               /* 告诉鼠标这儿能动，但不是链接 */
   }
 
   .portrait :global(img.idle-body) {
@@ -840,7 +852,26 @@ const revised = new Date().toISOString().slice(0, 10);
     height: clamp(24rem, 60vh, 40rem);
     max-width: 100%;
     object-fit: contain;
-    transform-origin: 50% 100%;      /* 脚不动，所有动作从脚底发生 */
+  }
+
+  /* 红墨那一版 —— 正常流里，它定整个框的尺寸 */
+  .portrait :global(img.idle-ink) {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* 主版（黑）—— 叠在红墨下面，完全重合时看不见。
+     JS 只动这一版；两版一错开，黑边就从红的边上露出来。
+     压到 52% 是在两个失败之间找的：再淡就变成了投影，再浓就不像
+     跑版，像把人印了两遍。 */
+  .portrait :global(img.idle-ghost) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 0;
+    filter: brightness(0);
+    opacity: 0.52;
+    will-change: transform;
   }
 
   /* 脚下那圈接触影 —— 没有它人是浮着的 */
@@ -861,11 +892,10 @@ const revised = new Date().toISOString().slice(0, 10);
     );
   }
 
-  /* JS 没跑起来、或者用户关了动效 —— 退回一个静止站姿，什么都不动 */
+  /* JS 没跑起来、或者用户关了动效 —— 两版严丝合缝，就是一张静止的红图 */
   @media (prefers-reduced-motion: reduce) {
-    .idle-actor { transform: none !important; }
-    .portrait :global(img.idle-body) { transform: none !important; }
-    .idle-shadow { transform: none !important; }
+    .portrait :global(img.idle-ghost) { transform: none !important; }
+    .idle-actor { cursor: auto; }
   }
 
   @media (max-width: 760px) {
@@ -1068,130 +1098,88 @@ const revised = new Date().toISOString().slice(0, 10);
 </style>
 
 <script>
-  /* ---- 角色的待机行为 ----
-     只有一张图，所以没有走路的分解帧。能做的是让这一张「有重量」：
-     走的时候上下颠、往行进方向倾一点；到边上停一会儿再折返；
-     鼠标靠近就停下来朝你偏过来；点一下会跳。
-     角色是正面像，左右镜像没有意义（正面翻过来还是正面），
-     所以方向感全靠倾斜和颠簸，不靠 scaleX。 */
+  /* ---- 套印错位 ----
+     同一张图印两遍：底下一版压成黑的（主版），上面一版是原来的红墨。
+     两版重合的时候只看得到红色 —— 这就是「对准」的状态，页面安静时
+     她是一张完全静止的图。
 
-  type Mode = 'walk' | 'rest';
+     鼠标在这块区域里一动，主版就往鼠标的方向被拽出去几个像素，红的边上
+     吐出黑边，像丝网第二版没套准。离得越远拽得越狠，最多 8px —— 再多
+     就不是没对准，是两张图了。竖向只给横向的 0.35：实际印刷的跑版
+     基本都是横向的（纸走偏），竖向一多就变成投影，整个意思就错了。
 
-  const stage = document.querySelector<HTMLElement>('[data-idle]');
+     点一下是「刮一版」：两版猛地错开再弹回去，一个带阻尼的振荡，
+     大概半秒收干净。
+
+     没有精确指针的设备（手机）没有 hover，改成跟着滚动慢慢跑版。 */
+
+  const field = document.querySelector<HTMLElement>('[data-ink-field]');
   const actor = document.querySelector<HTMLElement>('[data-actor]');
-  const body = actor?.querySelector<HTMLElement>('.idle-body') ?? null;
-  const shadow = actor?.querySelector<HTMLElement>('.idle-shadow') ?? null;
+  const ghost = actor?.querySelector<HTMLElement>('.idle-ghost') ?? null;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
-  if (stage && actor && body && shadow && !reduced.matches) {
-    const SPEED = 26;          // px/s —— 慢。这是待机，不是赶路
-    const CADENCE = 2.6;       // 每秒踏几步
-    const BOB = 7;             // 走路时上下的幅度
-    const LEAN = 2.4;          // 往行进方向倾多少度
-    const BREATHE = 4.6;       // 站着时呼吸一轮的秒数
+  if (field && actor && ghost && !reduced.matches) {
+    const MAX = 8;        // 最大跑版量，px
+    const REACH = 540;    // 多远算「拽到头」，px
+    const VERT = 0.35;    // 竖向相对横向的比例
 
-    let travel = 0;            // 舞台减去角色，剩下能走的距离
-    let placed = false;
-    const measure = () => {
-      travel = Math.max(0, stage.clientWidth - actor.offsetWidth);
-      // 第一次量完先把她放到正中间，之后换屏幕尺寸只做收边
-      x = placed ? Math.min(x, travel) : travel / 2;
-      placed = true;
-    };
-
-    let x = 0;                 // 距舞台左边的距离
-    let dir: 1 | -1 = 1;
-    let mode: Mode = 'rest';
-    let until = 0;             // 当前状态保持到什么时候
-    let lean = 0;              // 平滑后的倾角
-    let hop = 0;               // 点击后的跳跃余量
-    let pointer: number | null = null;   // 鼠标在舞台里的横向位置
-
-    const rand = (lo: number, hi: number) => lo + Math.random() * (hi - lo);
-
-    const retarget = (now: number) => {
-      if (mode === 'walk') {
-        mode = 'rest';
-        until = now + rand(1.4, 3.6);
-      } else {
-        mode = 'walk';
-        until = now + rand(1.8, 4.2);
-        // 走到头了就必须往回，否则随机挑边
-        if (x <= 1) dir = 1;
-        else if (x >= travel - 1) dir = -1;
-        else dir = Math.random() < 0.5 ? -1 : 1;
-      }
-    };
-
-    let last = performance.now() / 1000;
-    let t0 = last;
+    let tx = 0, ty = 0;   // 目标偏移
+    let cx = 0, cy = 0;   // 当前偏移（追着目标走）
+    let jolt = -1;        // 点击振荡的计时，负数表示没在响
+    let raf = 0;
 
     const frame = (ms: number) => {
-      const now = ms / 1000;
-      const dt = Math.min(0.05, now - last);   // 切后台回来不要跳一大步
-      last = now;
-      const t = now - t0;
+      // 追目标：每帧补掉差值的 12%，比线性插值更像纸被拖住
+      cx += (tx - cx) * 0.12;
+      cy += (ty - cy) * 0.12;
 
-      // 鼠标在舞台上 —— 停下来，朝鼠标偏过去
-      const watching = pointer !== null;
-
-      if (!watching) {
-        if (now > until) retarget(now);
-        if (mode === 'walk' && travel > 0) {
-          x += dir * SPEED * dt;
-          if (x <= 0) { x = 0; dir = 1; retarget(now); }
-          if (x >= travel) { x = travel; dir = -1; retarget(now); }
-        }
+      // 点击：sin 乘指数衰减 —— 猛地弹出去，越摆越小
+      let jx = 0, jy = 0;
+      if (jolt >= 0) {
+        jolt += 1 / 60;
+        const b = Math.sin(jolt * 26) * Math.exp(-jolt * 7);
+        jx = b * 15;
+        jy = b * 4;
+        if (jolt > 0.7) jolt = -1;
       }
 
-      const walking = mode === 'walk' && !watching && travel > 0;
+      ghost.style.transform =
+        `translate(${(cx + jx).toFixed(2)}px, ${(cy + jy).toFixed(2)}px)`;
 
-      // 目标倾角：走路时朝行进方向，被看着时朝鼠标，否则站直
-      let target = 0;
-      if (watching) {
-        const mid = x + actor.offsetWidth / 2;
-        target = Math.max(-1, Math.min(1, (pointer! - mid) / (stage.clientWidth / 2))) * LEAN;
-      } else if (walking) {
-        target = dir * LEAN;
-      }
-      lean += (target - lean) * Math.min(1, dt * 6);
-
-      // 跳：一条抛物线，自己衰减掉
-      hop = Math.max(0, hop - dt);
-      const hopLift = hop > 0 ? Math.sin((1 - hop / 0.45) * Math.PI) * 26 : 0;
-
-      // 走路是踏步的颠簸，站着是呼吸 —— 两种节奏，不是同一个东西
-      const step = walking ? Math.abs(Math.sin(t * Math.PI * CADENCE)) : 0;
-      const breath = Math.sin((t / BREATHE) * Math.PI * 2);
-      const lift = walking ? step * BOB : (breath * 0.5 + 0.5) * 4;
-      const squash = walking ? 1 - step * 0.012 : 1 + breath * 0.0015;
-
-      actor.style.transform = `translateX(${x.toFixed(2)}px)`;
-      body.style.transform =
-        `translateY(${(-lift - hopLift).toFixed(2)}px) rotate(${lean.toFixed(2)}deg) scaleY(${squash.toFixed(4)})`;
-
-      // 影子跟着：人越高，影子越小越淡
-      const air = (lift + hopLift) / (BOB + 26);
-      shadow.style.transform = `scale(${(1 - air * 0.5).toFixed(3)})`;
-      shadow.style.opacity = String((1 - air * 0.45).toFixed(3));
-
-      requestAnimationFrame(frame);
+      // 已经追上目标、振荡也停了，就不再排帧 —— 待机时一帧都不烧
+      const settled =
+        Math.abs(tx - cx) < 0.05 && Math.abs(ty - cy) < 0.05 && jolt < 0;
+      raf = settled ? 0 : requestAnimationFrame(frame);
     };
 
-    const onMove = (e: PointerEvent) => {
-      pointer = e.clientX - stage.getBoundingClientRect().left;
-    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
 
-    stage.addEventListener('pointerenter', onMove);
-    stage.addEventListener('pointermove', onMove);
-    stage.addEventListener('pointerleave', () => {
-      pointer = null;
-      until = 0;               // 松手就重新决定下一步
-    });
-    stage.addEventListener('pointerdown', () => { hop = 0.45; });
+    if (matchMedia('(pointer: fine)').matches) {
+      field.addEventListener('pointermove', (e: PointerEvent) => {
+        const r = actor.getBoundingClientRect();
+        const dx = e.clientX - (r.left + r.width / 2);
+        const dy = e.clientY - (r.top + r.height / 2);
+        const d = Math.hypot(dx, dy) || 1;
+        const pull = Math.min(1, d / REACH) * MAX;
+        tx = (dx / d) * pull;
+        ty = (dy / d) * pull * VERT;
+        kick();
+      });
 
-    measure();
-    addEventListener('resize', measure);
-    requestAnimationFrame(frame);
+      // 鼠标离开这一屏 —— 两版自己归位
+      field.addEventListener('pointerleave', () => { tx = 0; ty = 0; kick(); });
+    } else {
+      // 手机：没有 hover，用滚动代替 —— 往下读，版越跑越开
+      addEventListener('scroll', () => {
+        // 420 不是随手写的：手机上她占了首屏的大半，滚过 420 她就快出
+        // 画了，跑版量得在这之前走完，不然这个效果等于没发生过
+        const p = Math.min(1, window.scrollY / 420);
+        tx = p * MAX;
+        ty = p * MAX * VERT;
+        kick();
+      }, { passive: true });
+    }
+
+    actor.addEventListener('pointerdown', () => { jolt = 0; kick(); });
   }
 </script>
