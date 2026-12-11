@@ -4,7 +4,10 @@ import Base from '../layouts/Base.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import Ticker from '../components/Ticker.astro';
 import { Image, getImage } from 'astro:assets';
-import portrait from '../assets/portrait.webp';
+/* 证件照压成红色半调 —— 和 /info 那个人物、Skills 那三张版子
+   同一套印刷语言。原来是托盘自拍（portrait.webp），2026-12 换掉。
+   网点是 tools/screenprint.py 在 448px 画布上以 cell=7 烤好的。 */
+import portrait from '../assets/portrait-print.png';
 
 const all = (await getCollection('projects'))
   .filter((p) => (!p.data.draft || import.meta.env.DEV))
@@ -155,11 +158,15 @@ const shareImage = featured[0]?.data.cover?.src ?? all[0]?.data.cover?.src;
       <div class="about-side">
         <h2 class="section-label reveal">About</h2>
         <figure class="about-portrait reveal">
+          {/* 网点已经烤进图里了，所以 widths 要挑着给：
+              448 是 2× 屏上的实际显示尺寸，1:1 不重采样，点才是点。
+              再缩一道的话网点会被插值抹软，就只剩一张红照片。 */}
           <Image
             src={portrait}
-            alt="Self-portrait: the artist's face vacuum-packed in a supermarket tray, price label attached"
-            widths={[240, 480, 720]}
+            alt="Jane Pu — an ID photograph printed as a red halftone"
+            widths={[224, 448]}
             sizes="(max-width: 720px) 56vw, 14rem"
+            format="png"
             loading="lazy"
           />
         </figure>
@@ -525,7 +532,8 @@ const shareImage = featured[0]?.data.cover?.src ?? all[0]?.data.cover?.src;
 
   .about-portrait {
     margin: 1.25rem 0 0;
-    /* 托盘是斜的，紧贴着栏宽会显得被框住。收一点，让它有地方斜。 */
+    /* 证件照是正的，不像之前那个斜托盘需要让出转身的地方 ——
+       但还是比栏窄一点，让它落在纸上，不是嵌在栏里。 */
     width: min(100%, 13rem);
   }
 

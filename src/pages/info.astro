@@ -3,7 +3,6 @@ import Base from '../layouts/Base.astro';
 import { Image, getImage } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import { CATEGORIES } from '../content.config';
-/* 托盘那张自拍（portrait.webp）留在 assets 里没删，想换回去改这一行就行 */
 import figure from '../assets/idle-figure-print.png';
 import inkSource from '../assets/idle-figure-ink.png';
 
@@ -306,7 +305,7 @@ const revised = new Date().toISOString().slice(0, 10);
 
       <!-- 这一页的抬头就是一张标本卡：左边是标本，右边是它的登记信息。
            原先那张是脸被保鲜膜封在超市托盘里的自拍（assets/portrait.webp，
-           文件留着没删）。2026-12 换成一个全身的 3D 角色渲染 —— 站在那儿，
+           2026-12 从仓库里删了，要找去 git 历史）。换成一个全身的 3D 角色渲染 —— 站在那儿，
            像角色选择界面。它比托盘那张更适合求职这一页：一眼能看到的是
            一个人站着，不是一个被包起来的头。
 
