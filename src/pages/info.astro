@@ -1156,13 +1156,19 @@ const revised = new Date().toISOString().slice(0, 10);
       vec2 g = (floor(r / u_cell) + 0.5) * u_cell;   // 这一格的中心（转过的空间里）
       vec2 q = spin(g, -A);                          // 转回图像空间
 
-      // 四个样求平均 —— 单点采样在粗网目下会抖，整片点忽大忽小
+      // 四个样求平均 —— 单点采样在粗网目下会抖，整片点忽大忽小。
+      // 贴图里的墨量是乘过剪影的，所以不能直接平均：跨在轮廓上的格子
+      // 会把外面的 0 也摊进来，边上的点被摊小，粗网目下整条胳膊都掉肉。
+      // 按 alpha 加权归一化才对 —— 只拿「人身上那部分」的平均墨量。
       float e = u_cell * 0.25;
-      float ink = 0.25 * (
-          texture2D(u_tex, (q + vec2(-e, -e)) / u_size).r
-        + texture2D(u_tex, (q + vec2( e, -e)) / u_size).r
-        + texture2D(u_tex, (q + vec2(-e,  e)) / u_size).r
-        + texture2D(u_tex, (q + vec2( e,  e)) / u_size).r);
+      vec4 s0 = texture2D(u_tex, (q + vec2(-e, -e)) / u_size);
+      vec4 s1 = texture2D(u_tex, (q + vec2( e, -e)) / u_size);
+      vec4 s2 = texture2D(u_tex, (q + vec2(-e,  e)) / u_size);
+      vec4 s3 = texture2D(u_tex, (q + vec2( e,  e)) / u_size);
+      float wsum = s0.a + s1.a + s2.a + s3.a;
+      float ink = wsum > 0.001
+        ? (s0.r + s1.r + s2.r + s3.r) / wsum
+        : texture2D(u_tex, v_uv).r;                  // 四个样全在人外面，退回本像素
 
       float sil = texture2D(u_tex, v_uv).a;          // 剪影按当前像素，边才锐
 
