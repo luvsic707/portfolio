@@ -34,8 +34,16 @@ export interface TickItem {
 
 interface Props {
   items: TickItem[];
-  /* 一圈跑完的秒数。越长越慢 —— 这是背景节奏，不是动画表演 */
-  duration?: number;
+  /* 每秒走多少像素。
+
+     原来这里是「一圈几秒」，那是个坏旋钮：速度跟着内容长短变。
+     16 个长标题是 11522px、七个分类才 759px，同样填 60 秒，前者
+     跑 154px/s（一屏七秒，根本读不完一个名字），后者 17px/s，
+     差了九倍。而且每加一个项目，带子自己就快一截。
+
+     定成 px/s 之后，两条的步调是选出来的，加作品也不会变。
+     45 上下是能读的速度：一个名字从眼前过去有十几秒。 */
+  speed?: number;
   /* 'rtl' 向左跑（默认），'ltr' 向右 —— 两条反向才像机器 */
   direction?: 'rtl' | 'ltr';
   /* 'loud' 是主带（作品名，最大号），'quiet' 是副带（分类，小一号） */
@@ -43,7 +51,7 @@ interface Props {
   label: string;
 }
 
-const { items, duration = 60, direction = 'rtl', tone = 'loud', label } = Astro.props;
+const { items, speed = 45, direction = 'rtl', tone = 'loud', label } = Astro.props;
 
 const hasCover = items.some((i) => i.cover);
 
@@ -59,7 +67,7 @@ const line = [...Row(false), ...Row(true)];
   data-ticker
   data-peek={hasCover ? '' : undefined}
   data-dir={direction}
-  data-dur={duration}
+  data-speed={speed}
 >
   <div class="ticker-run" data-run>
     {line.map((it, i) => (
@@ -222,7 +230,8 @@ const line = [...Row(false), ...Row(true)];
     el: HTMLElement;
     run: HTMLElement;
     half: number;      // 一份内容的宽度（整条是两份）
-    speed: number;     // px/s，匀速漂的基准
+    speed: number;     // px/s，匀速漂的基准。由标签上的 data-speed 定死，
+                       // 不随内容长短变 —— 见上面那段注释
     dir: 1 | -1;       // +1 往左跑，-1 往右跑
     offset: number;
     paused: boolean;
@@ -240,7 +249,7 @@ const line = [...Row(false), ...Row(true)];
       el,
       run,
       half: 0,
-      speed: 0,
+      speed: Number(el.dataset.speed) || 45,
       dir: el.dataset.dir === 'ltr' ? -1 : 1,
       offset: 0,
       paused: false,
@@ -264,11 +273,7 @@ const line = [...Row(false), ...Row(true)];
   /* 宽度要等字体落地才算得准 —— 不然量到的是回退字体的宽，
      接缝会差出几十像素，循环时看得见一跳。 */
   const measure = () => {
-    for (const b of bars) {
-      b.half = b.run.scrollWidth / 2;
-      const dur = Number(b.el.dataset.dur) || 60;
-      b.speed = b.half / dur;
-    }
+    for (const b of bars) b.half = b.run.scrollWidth / 2;
   };
 
   if (!reduce.matches) {
@@ -280,8 +285,8 @@ const line = [...Row(false), ...Row(true)];
        drag：滚多少，带子就被多拽一截。这是直接耦合，没有延迟，
              所以手感是「推着它走」而不是「它待会儿会反应」。
        skew：由滚动速度推出来，带衰减。急滚一下会歪一下再回正。 */
-    const DRAG = 1.7;
-    const SKEW_MAX = 7;
+    const DRAG = 1.0;
+    const SKEW_MAX = 5;
 
     let lastY = scrollY;
     let skew = 0;

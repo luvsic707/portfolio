@@ -165,10 +165,10 @@ const shareImage = featured[0]?.data.cover?.src ?? all[0]?.data.cover?.src;
        这个接缝上现在是两条反向的带子（见 Ticker.astro）：上面一条
        是全部作品，下面一条是七个分类和件数。上一版只有一条 11px 的
        灰带子，太小声了，没人看得出它能点。 -->
-  <Ticker items={works} duration={75} label="All work" />
+  <Ticker items={works} speed={42} label="All work" />
   <Ticker
     items={disciplines}
-    duration={45}
+    speed={26}
     direction="ltr"
     tone="quiet"
     label="Browse by discipline"
