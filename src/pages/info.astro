@@ -1,7 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import { Image } from 'astro:assets';
-import portrait from '../assets/portrait.webp';
+/* 托盘那张自拍（portrait.webp）留在 assets 里没删，想换回去改这一行就行 */
+import figure from '../assets/idle-figure.png';
 
 /* ── 这一页的内容全部在这里改，下面的模板不用动 ───────────────── */
 
@@ -264,19 +265,26 @@ const revised = new Date().toISOString().slice(0, 10);
       </div>
 
       <!-- 这一页的抬头就是一张标本卡：左边是标本，右边是它的登记信息。
-           照片本身是作品 —— 脸被保鲜膜封在超市托盘里、贴着条码和价签。
-           整站的说法是「卷宗／标本／编号」，这一份的标本是本人。
-           已经抠干净了（51.6% 的像素全透明），所以托盘直接浮在纸上，
-           不加框、不垫底、不用 multiply 那套障眼法。 -->
+           原先那张是脸被保鲜膜封在超市托盘里的自拍（assets/portrait.webp，
+           文件留着没删）。2026-12 换成一个全身的 3D 角色渲染 —— 站在那儿
+           待机，像角色选择界面。它比托盘那张更适合求职这一页：一眼能看到
+           的是一个人站着，不是一个被包起来的头。
+
+           图是透明底，所以不加框、不垫底，直接站在纸上；脚下那圈影子是
+           CSS 画的，跟呼吸同步缩放 —— 影子跟着body一起动，站立才落地。 -->
       <div class="id-block">
         <figure class="portrait">
-          <Image
-            src={portrait}
-            alt="Self-portrait — the artist's face vacuum-packed in a supermarket tray, price label attached"
-            widths={[420, 760, 1100]}
-            sizes="(max-width: 760px) 62vw, 30vw"
-            loading="eager"
-          />
+          <div class="idle">
+            <Image
+              class="idle-body"
+              src={figure}
+              alt="Jane Pu, standing — a 3D character render in a leather jacket and plaid scarf"
+              widths={[360, 575, 1150]}
+              sizes="(max-width: 760px) 52vw, 26vw"
+              loading="eager"
+            />
+            <span class="idle-shadow" aria-hidden="true"></span>
+          </div>
         </figure>
 
         <div class="id-text">
@@ -793,15 +801,76 @@ const revised = new Date().toISOString().slice(0, 10);
      顶对齐的时候左栏是「一个图 + 底下六百像素的空」，
      右栏却一路排到底 —— 空的其实是左下角，不是别处。
      居中之后两栏的重心对上了，那片空白被分到上下两头，各自成了页边。 */
+  /* 原来那张托盘照是横的、矮，居中正好。现在是个 1:2.5 的人，
+     再居中就掉到栏子下半截去了 —— 开场那段大字已经读完了人才出现。
+     改成顶对齐 + sticky：她站在那儿不动，字从旁边滚过去。
+     待机本来就是「等着」的意思，粘住比跟着滚更像那么回事。 */
   .portrait {
     margin: 0;
-    align-self: center;
+    align-self: start;
+    position: sticky;
+    top: calc(var(--nav-h, 3.4rem) + 1.5rem);
   }
 
-  .portrait :global(img) {
+  /* ---- 待机 ----
+     人是 1:2.5 的竖条，不能像原来那张托盘照一样按栏宽铺满 ——
+     那样一个人会有一千多像素高。改成按高度定尺寸，宽度自己跟。 */
+  /* width:fit-content 是关键 —— 不收窄的话这一块有整栏那么宽，
+     影子那个 46% 就按栏宽算，摊出去比人还宽一圈。 */
+  .idle {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    width: fit-content;
+    margin-inline: auto;
+    /* 影子贴在脚下，给它留出这点位置 */
+    padding-bottom: 1.1rem;
+  }
+
+  .portrait :global(img.idle-body) {
     display: block;
-    width: 100%;
-    height: auto;
+    width: auto;
+    height: clamp(20rem, 42vh, 34rem);
+    max-width: 100%;
+    object-fit: contain;
+    transform-origin: 50% 100%;      /* 脚不动，呼吸从脚底往上推 */
+    animation: idle-breathe 4.6s ease-in-out infinite;
+  }
+
+  /* 脚下那圈接触影 —— 没有它人是浮着的。
+     跟呼吸反向：人起来一点，影子就小一点、淡一点。 */
+  .idle-shadow {
+    position: absolute;
+    left: 50%;
+    bottom: 0.45rem;
+    width: 46%;
+    height: 1.1rem;
+    translate: -50% 0;
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--ink) 26%, transparent) 0%,
+      color-mix(in srgb, var(--ink) 12%, transparent) 55%,
+      transparent 100%
+    );
+    animation: idle-shadow 4.6s ease-in-out infinite;
+  }
+
+  /* 幅度要小。待机不是动画表演，是「这东西是活的」那一点点迹象：
+     抬 4px、纵向拉 0.3%，再多就成了呼吸困难。 */
+  @keyframes idle-breathe {
+    0%, 100% { transform: translateY(0)    scaleY(1); }
+    50%      { transform: translateY(-4px) scaleY(1.003); }
+  }
+
+  @keyframes idle-shadow {
+    0%, 100% { transform: scale(1);    opacity: 1; }
+    50%      { transform: scale(0.93); opacity: 0.8; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .portrait :global(img.idle-body),
+    .idle-shadow { animation: none; }
   }
 
   @media (max-width: 760px) {
@@ -809,7 +878,8 @@ const revised = new Date().toISOString().slice(0, 10);
       grid-template-columns: minmax(0, 1fr);
       gap: clamp(1.25rem, 5vw, 2rem);
     }
-    .portrait { max-width: 360px; align-self: start; }
+    .portrait { align-self: start; }
+    .portrait :global(img.idle-body) { height: clamp(17rem, 44vh, 24rem); }
   }
 
   .slug-line {
