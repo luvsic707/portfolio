@@ -149,14 +149,16 @@ const shareImage = featured[0]?.data.cover?.src ?? all[0]?.data.cover?.src;
 
   <!-- ==================== 简述 ==================== -->
   <section class="section about">
-    <div class="wrap about-grid">
+    <div class="wrap">
 
-      {/* 左栏原来只有一个标签，底下是三百像素的空。
-          人像已经抠干净了（alpha 在，一半以上的像素全透明），
-          所以托盘直接落在纸上，不裱边也不垫底。
-          标签那条墨线在上、标本在下，读起来是一张标本卡。 */}
-      <div class="about-side">
-        <h2 class="section-label reveal">About</h2>
+      {/* 标题和墨线横过整幅 —— 和 Selected Work 一样。
+          原来它被塞在左边那条窄栏里，于是这一节看起来塌了一角：
+          标题缩在左上、照片吊在左下、右下一大片空。
+          线通到底，下面两栏就有东西挂着了。 */}
+      <h2 class="section-label reveal">About</h2>
+
+      <div class="about-grid">
+        {/* 人像抠干净了（alpha 在），直接落在纸上，不裱边也不垫底 */}
         <figure class="about-portrait reveal">
           {/* 网点已经烤进图里了，所以 widths 要挑着给：
               448 是 2× 屏上的实际显示尺寸，1:1 不重采样，点才是点。
@@ -164,15 +166,14 @@ const shareImage = featured[0]?.data.cover?.src ?? all[0]?.data.cover?.src;
           <Image
             src={portrait}
             alt="Jane Pu — an ID photograph printed as a red halftone"
-            widths={[224, 448]}
-            sizes="(max-width: 720px) 56vw, 14rem"
+            widths={[256, 512]}
+            sizes="(max-width: 720px) 56vw, 16rem"
             format="png"
             loading="lazy"
           />
         </figure>
-      </div>
 
-      <div class="about-body">
+        <div class="about-body">
         <p class="prose reveal">
           {/* 换行别断在 <em> 前面 —— Astro 会把标签前那截行末空白吃掉，
               渲染出来是「the<em>unreal</em>」，连成 theunreal。 */}
@@ -184,7 +185,8 @@ const shareImage = featured[0]?.data.cover?.src ?? all[0]?.data.cover?.src;
           whether it&rsquo;s brand design, illustration, or immersive media experiences
           that move people both visually and emotionally.
         </p>
-        <a href="/info" class="about-more mono reveal">More about me →</a>
+          <a href="/info" class="about-more mono reveal">More about me →</a>
+        </div>
       </div>
 
     </div>
@@ -526,15 +528,18 @@ const shareImage = featured[0]?.data.cover?.src ?? all[0]?.data.cover?.src;
 
   .about-grid {
     display: grid;
-    grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
     gap: clamp(1.5rem, 4vw, 4rem);
+    margin-top: clamp(1.75rem, 4vw, 2.75rem);
+    align-items: start;
   }
 
+  /* 照片就是它那一栏的宽度。原来是 min(100%, 13rem) 卡在一条 14rem 的
+     栏里 —— 照片比上面那条墨线窄 16px，右边对不齐。那个上限本来是留给
+     之前那张斜托盘转身用的，证件照是正的，不需要。 */
   .about-portrait {
-    margin: 1.25rem 0 0;
-    /* 证件照是正的，不像之前那个斜托盘需要让出转身的地方 ——
-       但还是比栏窄一点，让它落在纸上，不是嵌在栏里。 */
-    width: min(100%, 13rem);
+    margin: 0;
+    width: 100%;
   }
 
   .about-portrait :global(img) {
@@ -543,10 +548,21 @@ const shareImage = featured[0]?.data.cover?.src ?? all[0]?.data.cover?.src;
     height: auto;
   }
 
-  .about-body > * + * { margin-top: 1.4rem; }
+  /* 两段并排，不是叠着 —— 叠着的话 62ch 的段落在一条 1000px 的栏里
+     只占一半，右边空一大片。并排之后每段正好落在 measure 上，
+     整节从左通到右。链接横跨两栏，收在底下。 */
+  .about-body {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 1.4rem clamp(1.5rem, 3vw, 3rem);
+    align-items: start;
+  }
+
+  .about-body .prose { max-width: none; }
+  .about-more { grid-column: 1 / -1; }
 
   .about-more {
-    display: inline-block;
+    justify-self: start;
     color: var(--ink-soft);
     letter-spacing: 0.1em;
     text-transform: none;
