@@ -962,6 +962,14 @@ const revised = new Date().toISOString().slice(0, 10);
   .id-about .lede { line-height: 1.32; }
   .id-about .lede + .lede { margin-top: clamp(0.8rem, 1.8vw, 1.25rem); }
 
+  /* .lede 全站是 30ch —— 那是给「开场只有一句话」定的：一句话收在
+     左边，右边的空白是它的余量。这里拆成了三段，三段都收在 30ch，
+     那条余量就连成了一道贯穿的空档，而同一栏里的标题线、底下两栏
+     小字、资料行全都是撑满的 —— 看着就是整版往左掉。
+     放开让它跟着栏子走。不会失控：版心封在 1440，这一栏最宽 872px，
+     按这个字号也就 43 个字符一行。 */
+  .id-about .lede { max-width: none; }
+
   .id-detail {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
