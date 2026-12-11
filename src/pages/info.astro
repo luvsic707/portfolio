@@ -1581,24 +1581,34 @@ const revised = new Date().toISOString().slice(0, 10);
       float ar = u_size.y / u_size.x;
       float ink = 0.0;
 
+      // 三张版子共用一个外框：整幅铺满、四边化开、中线对称。
+      // 协调靠的是外框和墨量一样，不是图案长得像 —— 之前三张
+      // 一张飘在中间、一张三边出血、一张铺满，才散的。
+      float cy = ar * 0.5;
+
       if (u_kind == 0) {
-        // 叠印：三个圆各自站得住，只在相交处加重 —— 圆要小于带高，纸才露得出来
-        float r0 = ar * 0.40;
-        ink = 0.17 * disc(q, vec2(0.20, ar * 0.46), r0)
-            + 0.17 * disc(q, vec2(0.37, ar * 0.60), r0 * 0.94)
-            + 0.17 * disc(q, vec2(0.55, ar * 0.38), r0 * 1.04);
+        // 叠印：一排三个圆，相交处加重 —— 两版压在一起本来就更重
+        float r0 = ar * 0.47;
+        ink = 0.03
+            + 0.18 * disc(q, vec2(0.22, cy), r0)
+            + 0.18 * disc(q, vec2(0.50, cy), r0)
+            + 0.18 * disc(q, vec2(0.78, cy), r0);
       } else if (u_kind == 1) {
-        // 扩印：从左边一点推出去的同心波，推到一半就散尽
-        float d = distance(q, vec2(0.05, ar * 0.5));
-        float wave = 0.42 + 0.58 * cos(d * 42.0);
-        ink = 0.46 * wave * (1.0 - smoothstep(0.06, 0.72, d));
+        // 扩印：从中心推出去的同心波，越远越淡
+        float d = distance(q, vec2(0.5, cy));
+        float wave = 0.5 + 0.5 * cos(d * 46.0);
+        ink = (0.06 + 0.34 * wave) * (1.0 - 0.55 * smoothstep(0.0, 0.52, d));
       } else {
-        // 梯尺：八格，一格比一格重；头两格近乎空白
-        float step8 = floor(v_uv.x * 8.0) / 7.0;
-        ink = 0.44 * step8 * step8;
-        // 上沿压掉一点，免得整块齐头齐脑像个色卡
-        ink *= 0.45 + 0.55 * smoothstep(0.0, 0.5, v_uv.y);
+        // 梯尺：从左到右一格比一格重，格间留纸缝 —— 不留缝就只是个渐变
+        float x8 = v_uv.x * 8.0;
+        float step8 = floor(x8) / 7.0;
+        float gut = smoothstep(0.0, 0.07, fract(x8)) * smoothstep(1.0, 0.93, fract(x8));
+        ink = (0.02 + 0.37 * step8) * gut;
       }
+
+      // 同一个外框：四边化开，谁都不硬切在画框上
+      ink *= smoothstep(0.0, 0.045, v_uv.x) * smoothstep(1.0, 0.955, v_uv.x)
+           * smoothstep(0.0, 0.09,  v_uv.y) * smoothstep(1.0, 0.91,  v_uv.y);
 
       ink = clamp(ink, 0.0, 0.46);
       if (ink < 0.012) discard;
