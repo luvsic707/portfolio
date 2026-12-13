@@ -235,6 +235,7 @@ const line = [...Row(false), ...Row(true)];
     dir: 1 | -1;       // +1 往左跑，-1 往右跑
     offset: number;
     paused: boolean;
+    seen: boolean;     // 在视口里吗。不在就彻底不动，也不记账
   };
 
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -253,6 +254,7 @@ const line = [...Row(false), ...Row(true)];
       dir: el.dataset.dir === 'ltr' ? -1 : 1,
       offset: 0,
       paused: false,
+      seen: false,
     };
 
     /* 停下来才点得中。键盘走进去也停。 */
@@ -294,13 +296,38 @@ const line = [...Row(false), ...Row(true)];
     addEventListener('scroll', () => {
       const dy = scrollY - lastY;
       lastY = scrollY;
-      for (const b of bars) b.offset += dy * DRAG * b.dir;
+      /* 只拖看得见的那条。不然滚过整页之后，带子一露头就是
+         一大截瞬移 —— 没人看见的那段路不该记账。 */
+      for (const b of bars) if (b.seen) b.offset += dy * DRAG * b.dir;
       skew += dy * 0.06;
       if (skew > SKEW_MAX) skew = SKEW_MAX;
       if (skew < -SKEW_MAX) skew = -SKEW_MAX;
     }, { passive: true });
 
+    /* 带子坐在整页 66% 的位置，也就是说大部分时间它在屏幕外面。
+       原来这个循环是一直跑的：每一帧给两个元素写 transform，
+       不管看不看得见。看不见就停掉，连 rAF 本身一起停 ——
+       手机上这是实打实的电。 */
+    let running = false;
+
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        const b = bars.find((x) => x.el === e.target);
+        if (b) b.seen = e.isIntersecting;
+      }
+      if (bars.some((b) => b.seen)) start();
+    });
+
+    for (const b of bars) io.observe(b.el);
+
     let prev = performance.now();
+
+    const start = () => {
+      if (running) return;
+      running = true;
+      prev = performance.now();
+      requestAnimationFrame(frame);
+    };
 
     const frame = (now: number) => {
       const dt = Math.min((now - prev) / 1000, 0.05); // 切回标签页不要跳一大段
@@ -310,17 +337,20 @@ const line = [...Row(false), ...Row(true)];
       if (Math.abs(skew) < 0.02) skew = 0;
 
       for (const b of bars) {
-        if (!b.half) continue;
+        if (!b.half || !b.seen) continue;
         if (!b.paused) b.offset += b.speed * dt * b.dir;
         const x = -(((b.offset % b.half) + b.half) % b.half);
         b.run.style.transform =
           `translate3d(${x}px, 0, 0)` + (skew ? ` skewX(${(-skew * b.dir).toFixed(2)}deg)` : '');
       }
 
-      requestAnimationFrame(frame);
+      if (bars.some((b) => b.seen)) requestAnimationFrame(frame);
+      else {
+        running = false;
+        /* 停在半路的那点倾斜要归零，不然下次露面是歪着进来的 */
+        skew = 0;
+      }
     };
-
-    requestAnimationFrame(frame);
   }
 
   /* ---- 悬停弹封面 ---- */
