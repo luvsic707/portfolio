@@ -54,8 +54,8 @@ def chrome(card: Image.Image) -> ImageDraw.ImageDraw:
     return d
 
 
-def projects() -> list[tuple[int, Path, str, str]]:
-    """(order, 文件夹, 封面文件名, 标题)，按 order 排。草稿不算。"""
+def projects() -> list[tuple[int, Path, str, str, str]]:
+    """(order, 文件夹, 封面文件名, 标题, 年份)，按 order 排。草稿不算。"""
     out = []
     for f in (ROOT / 'src/content/projects').glob('*/index.md'):
         if f.parent.name.startswith('_'):
@@ -66,8 +66,10 @@ def projects() -> list[tuple[int, Path, str, str]]:
         o = re.search(r'^order:\s*(\d+)', t, re.M)
         c = re.search(r'^cover:\s*\./(\S+)', t, re.M)
         ti = re.search(r'^title:\s*(.+)', t, re.M)
+        y = re.search(r'^year:\s*(.+)', t, re.M)
         out.append((int(o.group(1)) if o else 999, f.parent,
-                    c.group(1) if c else '', ti.group(1).strip() if ti else ''))
+                    c.group(1) if c else '', ti.group(1).strip() if ti else '',
+                    y.group(1).strip() if y else ''))
     return sorted(out)
 
 
@@ -112,7 +114,10 @@ def work_card() -> None:
 
     d.text((PAD, 128), 'INDEX OF CASES', font=font('Regular', 15), fill=FAINT)
     d.text((PAD, 156), 'Work', font=font('Medium', 58), fill=INK)
-    d.text((PAD, 236), f'{len(ps)} PROJECTS · 2021—{date.today().year}',
+    # 起始年从作品自己的年份里数，不写死 —— 和 /work 页上那一行同一个算法
+    years = [int(n) for p in ps for n in re.findall(r'\d{4}', p[4])]
+    first = min(years) if years else date.today().year
+    d.text((PAD, 236), f'{len(ps)} PROJECTS · {first}—{date.today().year}',
            font=font('Regular', 16), fill=SOFT)
 
     # 前四件的封面排一行，裁成 4:3 —— 和作品列表上的卡片同一个比例。
@@ -121,7 +126,7 @@ def work_card() -> None:
     cw = (W - PAD * 2 - gap * (n - 1)) // n
     ch = int(cw * 3 / 4)
     y = H - PAD - 32 - ch
-    for i, (_, folder, cover, _t) in enumerate(picks):
+    for i, (_, folder, cover, _t, _y) in enumerate(picks):
         im = Image.open(folder / cover).convert('RGB')
         s = max(cw / im.width, ch / im.height)
         im = im.resize((int(im.width * s + 1), int(im.height * s + 1)), Image.LANCZOS)

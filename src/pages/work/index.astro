@@ -19,6 +19,13 @@ const counts = Object.fromEntries(
 );
 
 const active = CATEGORIES.filter((c) => counts[c] > 0);
+
+/* 跨度从作品自己的年份里数出来，不写死。
+   原来开头是硬写的 2021 —— 加进一件 2020 的之后就成了假话，
+   而这种假话没人会想起来去改。year 可能是 '2021–2022' 或
+   '2025-ongoing'，所以取里面出现的所有四位数的最小值。 */
+const years = projects.flatMap((p) => p.data.year.match(/\d{4}/g) ?? []).map(Number);
+const firstYear = years.length ? Math.min(...years) : new Date().getFullYear();
 ---
 
 {/* 自己的描述和分享图。不写的话这页会继承全站默认那句 —— 和 /info 撞成
@@ -35,7 +42,7 @@ const active = CATEGORIES.filter((c) => counts[c] > 0);
       <p class="mono eyebrow">INDEX OF CASES</p>
       <h1 class="page-title">Work</h1>
       <p class="mono count">
-        {projects.length} {projects.length === 1 ? 'PROJECT' : 'PROJECTS'} · 2021—{new Date().getFullYear()}
+        {projects.length} {projects.length === 1 ? 'PROJECT' : 'PROJECTS'} · {firstYear}—{new Date().getFullYear()}
       </p>
     </div>
   </section>
