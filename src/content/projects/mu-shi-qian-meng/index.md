@@ -1,19 +1,19 @@
 ---
 title: 木石前盟 — The Pact of Wood and Stone
-year: '2021'
+year: '2020'
 categories: ['Illustration', 'Graphic']
 featured: false
 order: 17
 summary: An illustrated retelling of the origin myth that opens Dream of the Red Chamber — a stone attendant waters a dying plant for a thousand years, and the plant vows to repay him with every tear of a human life. Thirteen hand-painted spreads, ink and watercolour, hand-set vertical type.
 
 meta:
-  date: '2021'
+  date: '2020'
   dimension: 13 spreads · A3 landscape · 420 × 297mm
   media: Chinese ink · watercolour · gouache
   tools: Procreate · Photoshop
   source: 《红楼梦》第一回 — Dream of the Red Chamber, Chapter 1
   role: Author, illustrator and book designer
-  context: Third-year undergraduate work, BFA Visual Communication
+  context: Undergraduate work, BFA Visual Communication
 
 # 开屏只放封面。
 # 画廊是会自己翻页的（3.5 秒一张），那是给一组并列的图看的 ——
@@ -66,6 +66,9 @@ that ties the two of them together, and the costume of the mortal world she
 finally drops into. The myth is about an unpayable obligation, so the figure is
 drawn bare through most of the book: a plant that has only just become a body,
 with nothing on it yet that belongs to a person.
+
+Written, illustrated and laid out as an undergraduate, in the same year as
+the illustration internship in Hangzhou.
 
 <figure class="full">
 
