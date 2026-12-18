@@ -3,7 +3,7 @@ title: 木石前盟 — The Pact of Wood and Stone
 year: '2020'
 categories: ['Illustration', 'Graphic']
 featured: false
-order: 17
+order: 18
 summary: An illustrated retelling of the origin myth that opens Dream of the Red Chamber — a stone attendant waters a dying plant for a thousand years, and the plant vows to repay him with every tear of a human life. Thirteen hand-painted spreads, ink and watercolour, hand-set vertical type.
 
 meta:
