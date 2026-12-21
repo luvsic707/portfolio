@@ -5,15 +5,15 @@ categories: ['Brand', 'Graphic', 'Animation']
 featured: false
 order: 5
 status: ONGOING
-summary: A weekly social series for a Toronto knitwear label whose patterns are Adinkra symbols from Ghana. One post, one symbol — name it, hide it back in the knit, let the viewer find it. Four campaigns so far, plus the brand's own seven-year archive.
+summary: A weekly social calendar for a Toronto knitwear label whose patterns are Adinkra symbols from Ghana. Built on four content pillars — a symbol series that teaches one mark a week, longer story films, a heritage piece, and seasonal posts — so every shoot has a job before the camera comes out.
 
 meta:
   date: 2026.11 — ongoing
   client: Northern Ashanti · Toronto
   role: Digital Marketing Coordinator — calendar, art direction, motion, edit
-  channels: Instagram · TikTok · Facebook
-  cadence: Weekly — one shoot cut into vertical video, carousels and Stories
-  shipped: 4 campaigns · 8 films · 4 carousels · 2 posters
+  channels: Instagram · TikTok · Facebook · LinkedIn
+  pillars: Symbol series · Story films · Heritage · Seasonal
+  shipped: 8 films · 4 carousels · 2 posters · 1 cross-channel package
   tools: Photoshop · After Effects · Premiere · ffmpeg
 
 heroFit: contain
@@ -45,40 +45,84 @@ mark is a proverb. The scarves are covered in them.
 A scroll reads a beautiful pattern as texture and keeps going. The one thing the
 brand owns outright was invisible at thumbnail size.
 
-## B — THE FORMAT
+## B — FOUR PILLARS
 
-Stop selling the scarf. Teach the symbol.
+Rather than a weekly scramble, the calendar runs on four formats. Each one has a
+job, a length and a cadence, so a shoot is briefed against a slot instead of a
+mood.
 
-One post, one symbol: name it, hide it back in the knit, ask the viewer to find
-it. A reel at ten seconds, a carousel at four cards with the answer held to the
-last one, Stories and a poster from the same shoot.
+**01 · Symbol series** — the engine. One Adinkra mark per post, weekly. A
+ten-second reel plus a four-card carousel. Job: stop the scroll and leave the
+viewer knowing something. *Saves.*
 
-Two rules came from the platform, not the moodboard. The hook is the first
-frame, not the caption. And nothing important in the bottom fifth — Reels' UI
-sits there, which is where "Discover the black scarf" went before I moved it.
+**02 · Story films** — 25 to 30 seconds, when a symbol carries more than a
+product shot can. Job: give the brand a voice. *Shares.*
 
-## C — CAMPAIGN 01 · THE DESIGN BEHIND THE SCARF
+**03 · Heritage** — rare, evergreen, and the only pillar that also runs on
+LinkedIn. Job: prove there are seven years behind the label. *Profile visits.*
 
-**Gye Nyame** — *except for God*. **Dwennimmen** — *ram's horns*, humility held
-together with strength. Two symbols, one shoot.
+**04 · Seasonal** — cultural moments, catalogue in frame. Job: reach.
 
-<div class="rows-2">
+## C — PILLAR 01 · THE SYMBOL SERIES
+
+Ten seconds, vertical. The mark alone so it reads at thumbnail size, then the
+knit where it actually lives, then the garment on a person. Four so far —
+**Gye Nyame** (*except for God*), **Dwennimmen** (*ram's horns*), **Nkyinkyim**
+(*twisting*), **Asase Ye Duru** (*the earth has weight*).
+
+<div class="rows-4">
 
 <p><video src="/media/northern-ashanti/reel-01-gye-nyame.mp4" poster="/media/northern-ashanti/reel-01-gye-nyame-poster.jpg" width="1080" height="1920" muted loop playsinline preload="none" data-autoplay aria-label="Gye Nyame — ten-second reel"></video></p>
 
 <p><video src="/media/northern-ashanti/reel-02-dwennimmen.mp4" poster="/media/northern-ashanti/reel-02-dwennimmen-poster.jpg" width="1080" height="1920" muted loop playsinline preload="none" data-autoplay aria-label="Dwennimmen — ten-second reel"></video></p>
 
+<p><video src="/media/northern-ashanti/reel-06-nkyinkyim-product.mp4" poster="/media/northern-ashanti/reel-06-nkyinkyim-product-poster.jpg" width="1080" height="1920" muted loop playsinline preload="none" data-autoplay aria-label="Nkyinkyim — ten-second reel"></video></p>
+
+<p><video src="/media/northern-ashanti/reel-07-asase-ye-duru-product.mp4" poster="/media/northern-ashanti/reel-07-asase-ye-duru-product-poster.jpg" width="1080" height="1920" muted loop playsinline preload="none" data-autoplay aria-label="Asase Ye Duru — ten-second reel"></video></p>
+
+</div>
+
+Two rules came from the platform, not the moodboard. The hook is the first
+frame, not the caption. And nothing important in the bottom fifth — Reels' UI
+sits there, which is where "Discover the black scarf" went before I moved it.
+
+The carousel is the same lesson at reading speed: worn, then the mark clean,
+then buried in the knit, then the reveal. The answer is held to card four,
+because nobody swipes a carousel that answers itself on card one.
+
+<div class="rows-4">
+
+![Gye Nyame 1 — the scarf on a person, pattern unexplained](./a-gye-nyame-01-portrait.jpg)
+
+![Gye Nyame 2 — the mark alone](./a-gye-nyame-02-recognise.jpg)
+
+![Gye Nyame 3 — now find it](./a-gye-nyame-03-knit.jpg)
+
+![Gye Nyame 4 — the reveal, and the proverb](./a-gye-nyame-04-reveal.jpg)
+
 </div>
 
 <div class="rows-4">
 
-![Frame 1 — the scarf on a person, pattern unexplained](./a-gye-nyame-01-portrait.jpg)
+![Nkyinkyim 1 — life doesn't follow a straight line](./d-nkyinkyim-01-carousel.jpg)
 
-![Frame 2 — the mark alone](./a-gye-nyame-02-recognise.jpg)
+![Nkyinkyim 2 — twisting, Akan Adinkra, Ghana](./d-nkyinkyim-02-carousel.jpg)
 
-![Frame 3 — now find it](./a-gye-nyame-03-knit.jpg)
+![Nkyinkyim 3 — the wordmark over the portrait](./d-nkyinkyim-03-carousel.jpg)
 
-![Frame 4 — the reveal, and the proverb](./a-gye-nyame-04-reveal.jpg)
+![Nkyinkyim 4 — explore the Nkyinkyim scarf](./d-nkyinkyim-04-carousel.jpg)
+
+</div>
+
+<div class="rows-4">
+
+![Asase Ye Duru 1 — the grey scarf worn outdoors](./e-asase-01-carousel.jpg)
+
+![Asase Ye Duru 2 — recognise this symbol?](./e-asase-02-carousel.jpg)
+
+![Asase Ye Duru 3 — the motif in the knit](./e-asase-03-carousel.jpg)
+
+![Asase Ye Duru 4 — the earth has weight](./e-asase-04-carousel.jpg)
 
 </div>
 
@@ -94,47 +138,34 @@ together with strength. Two symbols, one shoot.
 
 </div>
 
-The first build explained the symbol in a caption under it. After studying how
-Loewe runs its grid, the text came out and the wordmark got bigger.
-
 The end mark is lifted from a photograph of the real knit and rebuilt stitch by
 stitch — the first pass dragged in fragments of neighbouring symbols and read as
 noise. A clean vector would have looked printed on.
 
-## D — CAMPAIGN 02 · NKYINKYIM
+The grey scarf's motif sits across a fold in every photo we had, so part of it
+was never captured. I could have drawn the missing half. I didn't — it's
+somebody's writing system.
 
-*Twisting* — life's journey is full of twists and turns. The founder asked for
-it in memory of Javits Frimpong, fifteen, who wanted to be a doctor.
+## D — PILLAR 02 · STORY FILMS
 
-Ten seconds couldn't hold that, so it became two pieces.
+Where a symbol carries more than ten seconds can hold.
 
 <div class="rows-2">
 
 <p><video src="/media/northern-ashanti/reel-05-nkyinkyim-hero.mp4" poster="/media/northern-ashanti/reel-05-nkyinkyim-hero-poster.jpg" width="1080" height="1920" muted loop playsinline preload="none" data-autoplay aria-label="Nkyinkyim — thirty-second remembrance film"></video></p>
 
-<p><video src="/media/northern-ashanti/reel-06-nkyinkyim-product.mp4" poster="/media/northern-ashanti/reel-06-nkyinkyim-product-poster.jpg" width="1080" height="1920" muted loop playsinline preload="none" data-autoplay aria-label="Nkyinkyim — product reel"></video></p>
+<p><video src="/media/northern-ashanti/reel-04-asase-ye-duru.mp4" poster="/media/northern-ashanti/reel-04-asase-ye-duru-poster.jpg" width="1080" height="1920" muted loop playsinline preload="none" data-autoplay aria-label="Asase Ye Duru — story film"></video></p>
 
 </div>
 
-The film is one line. It draws a road and a boy walking it, draws what he wanted
-to be, and snaps. More lines arrive — the community — and twist into Nkyinkyim,
-which dissolves into the real knit. *Owuo atwedeɛ, baakofoɔ mfro*: death is a
-ladder no one climbs alone.
+**Nkyinkyim**, thirty seconds, made at the founder's request in memory of Javits
+Frimpong, fifteen, who wanted to be a doctor. It is one line: it draws a road
+and a boy walking it, draws what he wanted to be, and snaps. More lines arrive —
+the community — and twist into Nkyinkyim, which dissolves into the real knit.
+*Owuo atwedeɛ, baakofoɔ mfro*: death is a ladder no one climbs alone.
 
 The single-line technique is Hermès'. It earns its place here because the symbol
 is itself a line that turns.
-
-<div class="rows-4">
-
-![Card 1 — life doesn't follow a straight line](./d-nkyinkyim-01-carousel.jpg)
-
-![Card 2 — Nkyinkyim, twisting, Akan Adinkra, Ghana](./d-nkyinkyim-02-carousel.jpg)
-
-![Card 3 — the wordmark over the portrait](./d-nkyinkyim-03-carousel.jpg)
-
-![Card 4 — explore the Nkyinkyim scarf](./d-nkyinkyim-04-carousel.jpg)
-
-</div>
 
 <div class="pair" style="--cols: 0.5625fr 0.8fr">
 
@@ -144,44 +175,16 @@ is itself a line that turns.
 
 </div>
 
-Century Gothic has no Ɛ or Ɔ, so the proverb is set in Helvetica Neue — a
-visible seam, chosen over a misspelling.
+**Asase Ye Duru**, twenty-five seconds, hangs the brand's sustainability copy
+off a symbol instead of a paragraph nobody reads. Borrowed imagery is Wikimedia
+CC0 with a `LICENSES.md` listing every file.
 
-The reference track was unlicensed, so v01 shipped silent with a cue sheet. The
-Atenteben-style piece under it now was written for the film.
+Two notes from this pillar. Century Gothic has no Ɛ or Ɔ, so the Akan proverb is
+set in Helvetica Neue — a visible seam, chosen over a misspelling. And the
+reference track was unlicensed, so v01 shipped silent with a cue sheet rather
+than expose the account.
 
-## E — CAMPAIGN 03 · ASASE YE DURU
-
-*The earth has weight* — responsibility. The brand's sustainability copy hangs
-off a symbol instead of a paragraph nobody reads.
-
-<div class="rows-2">
-
-<p><video src="/media/northern-ashanti/reel-07-asase-ye-duru-product.mp4" poster="/media/northern-ashanti/reel-07-asase-ye-duru-product-poster.jpg" width="1080" height="1920" muted loop playsinline preload="none" data-autoplay aria-label="Asase Ye Duru — product reel"></video></p>
-
-<p><video src="/media/northern-ashanti/reel-04-asase-ye-duru.mp4" poster="/media/northern-ashanti/reel-04-asase-ye-duru-poster.jpg" width="1080" height="1920" muted loop playsinline preload="none" data-autoplay aria-label="Asase Ye Duru — story film"></video></p>
-
-</div>
-
-<div class="rows-4">
-
-![Card 1 — the grey scarf worn outdoors](./e-asase-01-carousel.jpg)
-
-![Card 2 — recognise this symbol?](./e-asase-02-carousel.jpg)
-
-![Card 3 — the motif in the knit](./e-asase-03-carousel.jpg)
-
-![Card 4 — Asase Ye Duru, the earth has weight](./e-asase-04-carousel.jpg)
-
-</div>
-
-The grey scarf's motif sits across a fold in every photo we had. I could have
-drawn the missing half. I didn't — it's somebody's writing system.
-
-Borrowed imagery is Wikimedia CC0, with a `LICENSES.md` listing every file. The
-founder's note on the first score was "eerie, AI-sounding"; v06 is piano only.
-
-## F — CAMPAIGN 04 · THE ARCHIVE
+## E — PILLAR 03 · HERITAGE
 
 Seven years of the brand, recorded nowhere a customer could see. The first three
 scarves were named Kofi, Kwasi and Yaw, after the founder's brothers.
@@ -214,18 +217,20 @@ a destination rather than a pivot.
 
 </div>
 
-**One piece, six posts.** TikTok video and photo post, Instagram carousel and
-reel, LinkedIn photo post and a 4:5 alternative — six captions for six readers,
-one sequencing note each.
+This is the pillar that shipped as a package rather than a file: **one piece,
+six posts.** TikTok video and photo post, Instagram carousel and reel, LinkedIn
+photo post and a 4:5 alternative — six captions for six readers, one sequencing
+note each, so the founder decides nothing at upload time.
 
-**One flag.** Nobody could confirm the 2019 shoot date. The year came off the
-still and stayed burned into the video, so the delivery note says exactly that
-and asks, instead of picking a year.
+One flag went with it. Nobody could confirm the 2019 shoot date; the year came
+off the still and stayed burned into the video, so the delivery note says
+exactly that and asks, instead of picking a year.
 
-## G — THE REST OF THE CALENDAR
+## F — PILLAR 04 · SEASONAL
 
-Not every week is a symbol. *Afehyia pa* is the Akan new-year greeting; the tree
-is the brand's own gold chain, with the jewellery hung on it.
+Cultural moments, catalogue in frame. *Afehyia pa* is the Akan new-year
+greeting; the tree is the brand's own gold chain, with the jewellery hung on it,
+so the greeting and the product shot are the same frame.
 
 <div class="rows-2">
 
@@ -233,7 +238,7 @@ is the brand's own gold chain, with the jewellery hung on it.
 
 </div>
 
-## H — HOW IT GETS MADE
+## G — HOW IT GETS MADE
 
 - About ten versions a campaign — v12, v09, v06.
 - Every After Effects build cross-rendered against a scripted render and
@@ -248,11 +253,13 @@ is the brand's own gold chain, with the jewellery hung on it.
 The motion and illustration are built with AI tooling I direct, review and
 correct. The list above is the job.
 
-## I — WHERE IT STANDS
+## H — WHERE IT STANDS
 
-Four campaigns in. Too early to publish a lift number, so: cadence held, weekly,
-across three channels; one shoot feeds a week; and there are dozens of Adinkra
-symbols left to publish on a format that now repeats itself.
+Eight films in, across four pillars. Too early to publish a lift number, so:
+cadence held, weekly, across four channels; one shoot feeds a week; and there
+are dozens of Adinkra symbols left to run through a format that now repeats
+itself.
 
-What I'll measure once there's enough of it — saves and shares over likes,
-carousel completion to card four, profile visits from reels.
+What I'll measure once there's enough of it — saves on the symbol series, shares
+on the story films, profile visits off heritage, reach on seasonal. Each pillar
+answers for the thing it was built to do.
