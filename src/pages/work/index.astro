@@ -73,6 +73,12 @@ const firstYear = years.length ? Math.min(...years) : new Date().getFullYear();
 
   <section class="section list">
     <div class="wrap">
+      {/* 作品名是 h3，这一页在它之前只有一个 h1 —— 中间空了一级，
+          读屏器按标题跳的时候这一节没有名字。这里补上，但不显示：
+          页面上「Work」加那排筛选器已经说清楚下面是什么了，
+          再印一行标题是写给机器看的废话。 */}
+      <h2 class="vh">All projects</h2>
+
       <div class="grid" data-grid>
         {projects.map((p, i) => (
           <div class="cell" data-cats={p.data.categories.join('|')}>
