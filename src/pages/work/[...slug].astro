@@ -2132,6 +2132,8 @@ const span = (meta as Record<string, string> | undefined)?.date ?? year;
   .prose-body :global(.lead video),
   .prose-body :global(.pair img),
   .prose-body :global(.pair video),
+  .prose-body :global(.aside img),
+  .prose-body :global(.aside video),
   .prose-body :global([class^='rows-'] img),
   .prose-body :global([class^='rows-'] video),
   .prose-body :global([class^='grid-'] img) {
@@ -3721,6 +3723,29 @@ const span = (meta as Record<string, string> | undefined)?.date ?? year;
     font-size: 0.3em;
     letter-spacing: 0.26em;
     opacity: 0.72;
+  }
+
+  /* ---- 一条竖片 + 它的说明 ----
+     竖片按版心等分排会变成一根柱子：9:16 在 620 宽就是 1102 高，比一屏还高，
+     整页于是成了几块巨型立板夹着几段字，也就是「瀑布」的真正来源。
+     这里把片子的宽度锁在 240–340，高度跟着锁在 427–604 —— 和 .lane 的 300、
+     .rows-4 里竖片的 560 落在同一个区间，整页的媒体高度才有一个节拍。
+     字排在右边，不是压在片子上下，所以一屏里同时看得见「作品」和「为什么」。 */
+  .prose-body :global(.aside) {
+    display: grid;
+    grid-template-columns: clamp(240px, 26%, 340px) minmax(0, 1fr);
+    gap: clamp(1.2rem, 3vw, 2.5rem);
+    align-items: start;
+    margin-block: clamp(1.75rem, 4vw, 3rem);
+    width: 100%;
+  }
+  .prose-body :global(.aside > *) { margin-block: 0; }
+  .prose-body :global(.aside .say > :first-child) { margin-top: 0; }
+  .prose-body :global(.aside .say > :last-child) { margin-bottom: 0; }
+
+  @media (max-width: 640px) {
+    .prose-body :global(.aside) { grid-template-columns: minmax(0, 1fr); }
+    .prose-body :global(.aside .say) { margin-top: 1.25rem; }
   }
 
   /* ---- 内容支柱表 ----

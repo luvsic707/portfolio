@@ -117,16 +117,24 @@ frame that lost a fifth of its height.
 
 ## D — THE PROMO
 
-Twenty-nine seconds, vertical, same frame as the store set. It opens on a question
-rather than the product, runs three feature beats — voice note, style it, post it —
-and lands on the App Store badge. The captions light up a word at a time, because
-most of it is watched with the sound off.
-
-<!-- 竖片不要满版心：9:16 铺满就是一根黑柱子。.solo.half 收到 620。 -->
+<!-- 竖片不要按版心等分：9:16 在 620 宽就是 1102 高，比一屏还高，
+     整节会变成一块立板。.aside 把它锁在 240–340 宽，字排到右边。 -->
 <!-- auto:skip -->
-<div class="solo half">
+<div class="aside">
 
 <p><video src="/media/speakmo/promo.mp4" poster="/media/speakmo/promo-poster.jpg" width="1080" height="1920" muted loop playsinline preload="none" data-autoplay aria-label="Speakmo — twenty-nine-second promo film"></video></p>
+
+<div class="say">
+
+Twenty-nine seconds, vertical, same frame as the store set.
+
+It opens on a question rather than the product, runs three feature beats — voice
+note, style it, post it — and lands on the App Store badge.
+
+The captions light up a word at a time, because most of it is watched with the
+sound off.
+
+</div>
 
 </div>
 
