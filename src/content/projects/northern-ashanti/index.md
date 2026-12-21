@@ -47,21 +47,28 @@ brand owns outright was invisible at thumbnail size.
 
 ## B — FOUR PILLARS
 
-Rather than a weekly scramble, the calendar runs on four formats. Each one has a
-job, a length and a cadence, so a shoot is briefed against a slot instead of a
-mood.
+Rather than a weekly scramble, the calendar runs on four formats. Each has a job,
+a length, a cadence and the one number it answers for — so a shoot is briefed
+against a slot instead of a mood.
 
-**01 · Symbol series** — the engine. One Adinkra mark per post, weekly. A
-ten-second reel plus a four-card carousel. Job: stop the scroll and leave the
-viewer knowing something. *Saves.*
+<!-- 这块底色是 Evolution 片头那个蓝，不是随便挑的装饰色：
+     整站的规矩是装饰得报一个真数，颜色也一样，得从作品里取。 -->
+<!-- auto:skip -->
+<div class="field" style="--field: #041A91">
 
-**02 · Story films** — 25 to 30 seconds, when a symbol carries more than a
-product shot can. Job: give the brand a voice. *Shares.*
+<div class="pillars">
 
-**03 · Heritage** — rare, evergreen, and the only pillar that also runs on
-LinkedIn. Job: prove there are seven years behind the label. *Profile visits.*
+<p><b>01</b><strong>Symbol series</strong><em>Weekly · 10s reel + 4-card carousel</em><i>Stop the scroll and leave the viewer knowing something.</i><span>Saves</span></p>
 
-**04 · Seasonal** — cultural moments, catalogue in frame. Job: reach.
+<p><b>02</b><strong>Story films</strong><em>25–30s · when a symbol outgrows ten seconds</em><i>Give the brand a voice people pass on.</i><span>Shares</span></p>
+
+<p><b>03</b><strong>Heritage</strong><em>Rare · evergreen · the only pillar that also runs on LinkedIn</em><i>Prove there are seven years behind the label.</i><span>Profile visits</span></p>
+
+<p><b>04</b><strong>Seasonal</strong><em>Cultural moments · catalogue in frame</em><i>Meet people who were never looking for a scarf.</i><span>Reach</span></p>
+
+</div>
+
+</div>
 
 ## C — PILLAR 01 · THE SYMBOL SERIES
 
@@ -88,9 +95,13 @@ sits there, which is where "Discover the black scarf" went before I moved it.
 
 The carousel is the same lesson at reading speed: worn, then the mark clean,
 then buried in the knit, then the reveal. The answer is held to card four,
-because nobody swipes a carousel that answers itself on card one.
+because nobody swipes a carousel that answers itself on card one. Twelve cards,
+three symbols — swipe it the way the feed does.
 
-<div class="rows-4">
+<!-- 三组 carousel 原来是三块一模一样的四宫格，连着读就是瀑布。
+     carousel 本来就是横着划的，.lane 让它按本来的手势读，一条就够。 -->
+<!-- auto:skip -->
+<div class="lane">
 
 ![Gye Nyame 1 — the scarf on a person, pattern unexplained](./a-gye-nyame-01-portrait.jpg)
 
@@ -100,10 +111,6 @@ because nobody swipes a carousel that answers itself on card one.
 
 ![Gye Nyame 4 — the reveal, and the proverb](./a-gye-nyame-04-reveal.jpg)
 
-</div>
-
-<div class="rows-4">
-
 ![Nkyinkyim 1 — life doesn't follow a straight line](./d-nkyinkyim-01-carousel.jpg)
 
 ![Nkyinkyim 2 — twisting, Akan Adinkra, Ghana](./d-nkyinkyim-02-carousel.jpg)
@@ -111,10 +118,6 @@ because nobody swipes a carousel that answers itself on card one.
 ![Nkyinkyim 3 — the wordmark over the portrait](./d-nkyinkyim-03-carousel.jpg)
 
 ![Nkyinkyim 4 — explore the Nkyinkyim scarf](./d-nkyinkyim-04-carousel.jpg)
-
-</div>
-
-<div class="rows-4">
 
 ![Asase Ye Duru 1 — the grey scarf worn outdoors](./e-asase-01-carousel.jpg)
 
@@ -126,11 +129,7 @@ because nobody swipes a carousel that answers itself on card one.
 
 </div>
 
-<div class="rows-4">
-
-![Gye Nyame — the cover frame](./c-reel-cover-gye-nyame.jpg)
-
-![Dwennimmen — the cover frame](./c-reel-cover-dwennimmen.jpg)
+<div class="pair">
 
 ![The scarf worn full length](./b-dwennimmen-01-portrait.jpg)
 
@@ -189,17 +188,20 @@ than expose the account.
 Seven years of the brand, recorded nowhere a customer could see. The first three
 scarves were named Kofi, Kwasi and Yaw, after the founder's brothers.
 
-Seven archive photographs, twenty-seven seconds. 2017 kente, 2021 the first
-Adinkra scarves, 2024 all three new designs in Adinkra — so the symbols read as
-a destination rather than a pivot.
-
-<div class="rows-2">
+<!-- auto:skip -->
+<div class="solo half">
 
 <p><video src="/media/northern-ashanti/reel-08-evolution.mp4" poster="/media/northern-ashanti/reel-08-evolution-poster.jpg" width="1080" height="1920" muted loop playsinline preload="none" data-autoplay aria-label="The Evolution of Northern Ashanti — archive film"></video></p>
 
 </div>
 
-<div class="rows-4">
+Seven archive photographs, twenty-seven seconds. 2017 kente, 2021 the first
+Adinkra scarves, 2024 all three new designs in Adinkra — so the symbols read as
+a destination rather than a pivot.
+
+<!-- 七张年份卡是一条时间线，不是 4+3 的网格。横着排才读得出年份在走。 -->
+<!-- auto:skip -->
+<div class="lane">
 
 ![2017 — Kofi, Kwasi and Yaw, the first three scarves](./f-evolution-01.jpg)
 
@@ -232,7 +234,8 @@ Cultural moments, catalogue in frame. *Afehyia pa* is the Akan new-year
 greeting; the tree is the brand's own gold chain, with the jewellery hung on it,
 so the greeting and the product shot are the same frame.
 
-<div class="rows-2">
+<!-- auto:skip -->
+<div class="solo half">
 
 <p><video src="/media/northern-ashanti/reel-03-afehyia-pa.mp4" poster="/media/northern-ashanti/reel-03-afehyia-pa-poster.jpg" width="1080" height="1920" muted loop playsinline preload="none" data-autoplay aria-label="Afehyia pa — seasonal reel"></video></p>
 

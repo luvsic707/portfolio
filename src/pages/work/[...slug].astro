@@ -3723,6 +3723,106 @@ const span = (meta as Record<string, string> | undefined)?.date ?? year;
     opacity: 0.72;
   }
 
+  /* ---- 内容支柱表 ----
+     四个板块的框架写成四段话，读者得自己在脑子里排成表。排成表，
+     一眼就看出这是一套制度而不是四条经验。全站不用框不用圆角，
+     所以行与行之间只有一道 1px —— 底色是深色，线用白的透明度。
+     列：编号 / (名字 + 规格 + 目的) / 它对哪个数负责。 */
+  .prose-body :global(.pillars) {
+    width: min(100%, 58rem);
+    margin-inline: auto;
+  }
+
+  /* 正文 p 身上有一条为阅读宽度设的 max-width。这一块是表不是段落，
+     四列各自有自己的宽度，所以这里得把那条解掉，否则整张表缩成 437。 */
+  .prose-body :global(.pillars p) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 13rem) minmax(0, 1fr) auto;
+    column-gap: clamp(0.9rem, 2.4vw, 2rem);
+    align-items: baseline;
+    max-width: none;
+    margin: 0;
+    padding-block: clamp(0.9rem, 2.2vw, 1.5rem);
+    border-top: 1px solid rgb(255 255 255 / 0.26);
+    color: rgb(255 255 255 / 0.74);
+    font-size: var(--step-0);
+    line-height: 1.5;
+  }
+  .prose-body :global(.pillars p:last-child) {
+    border-bottom: 1px solid rgb(255 255 255 / 0.26);
+  }
+
+  .prose-body :global(.pillars b) {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    align-self: start;
+    font-family: var(--font-mono);
+    font-size: clamp(1.5rem, 0.6rem + 2.8vw, 2.5rem);
+    font-weight: 500;
+    line-height: 0.9;
+    color: rgb(255 255 255 / 0.38);
+  }
+
+  .prose-body :global(.pillars strong) {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: var(--step-1);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: #fff;
+  }
+
+  .prose-body :global(.pillars em) {
+    grid-column: 2;
+    grid-row: 2;
+    margin-top: 0.3em;
+    font-style: normal;
+    font-size: var(--step--1);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgb(255 255 255 / 0.52);
+  }
+
+  .prose-body :global(.pillars i) {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    font-style: normal;
+  }
+
+  /* 它负责的那个数。右对齐，和编号一样用等宽字 ——
+     这一列读下来是四个指标，不是四个标签。 */
+  .prose-body :global(.pillars span) {
+    grid-column: 4;
+    grid-row: 1 / span 2;
+    align-self: start;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: right;
+    white-space: nowrap;
+    color: rgb(255 255 255 / 0.9);
+  }
+
+  @media (max-width: 640px) {
+    .prose-body :global(.pillars p) {
+      grid-template-columns: auto minmax(0, 1fr);
+      row-gap: 0.1rem;
+    }
+    .prose-body :global(.pillars b) { grid-row: 1 / span 4; }
+    .prose-body :global(.pillars i) {
+      grid-column: 2;
+      grid-row: 3;
+      margin-top: 0.55em;
+    }
+    .prose-body :global(.pillars span) {
+      grid-column: 2;
+      grid-row: 4;
+      margin-top: 0.6em;
+      text-align: left;
+    }
+  }
+
   /* ---- 海报式版面 ----
      CAFE LUMI 那套案例里最有力的一张：竖构图、白底、字标拆成上下两行
      把产品框在中间，产品背后一圈它自己颜色的柔光，四周全是空气。

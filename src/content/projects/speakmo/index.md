@@ -1,16 +1,16 @@
 ---
-title: Speakmo — Store Listing
+title: Speakmo — Store Listing & Promo
 year: '2026'
-categories: ['Graphic', 'Brand']
+categories: ['Graphic', 'Brand', 'Animation']
 featured: true
 order: 2
 status: RELEASED
-summary: Seven store screens for a voice app, live on the App Store and Google Play — one system, re-cut for both specs.
+summary: Seven store screens for a voice app, live on the App Store and Google Play — one system, re-cut for both specs, and a 29-second promo built out of the same frame.
 
 meta:
   date: 2026.10 – 2026.11
-  dimension: iPhone 6.9" 1320 × 2868 · Play 1080 × 1920
-  media: Store listing design, Illustrator
+  dimension: iPhone 6.9" 1320 × 2868 · Play 1080 × 1920 · Promo 1080 × 1920
+  media: Store listing design, short-form video, Illustrator
   client: Speakmo, Inc · San Francisco
   role: Digital Marketing Intern
   outcome: Live on the App Store and Google Play
@@ -115,7 +115,22 @@ frame that lost a fifth of its height.
 
 </div>
 
-## D — THE FEATURE BANNER
+## D — THE PROMO
+
+Twenty-nine seconds, vertical, same frame as the store set. It opens on a question
+rather than the product, runs three feature beats — voice note, style it, post it —
+and lands on the App Store badge. The captions light up a word at a time, because
+most of it is watched with the sound off.
+
+<!-- 竖片不要满版心：9:16 铺满就是一根黑柱子。.solo.half 收到 620。 -->
+<!-- auto:skip -->
+<div class="solo half">
+
+<p><video src="/media/speakmo/promo.mp4" poster="/media/speakmo/promo-poster.jpg" width="1080" height="1920" muted loop playsinline preload="none" data-autoplay aria-label="Speakmo — twenty-nine-second promo film"></video></p>
+
+</div>
+
+## E — THE FEATURE BANNER
 
 Play's one landscape slot, 1024 × 500. The same headline and yellow block, but there is
 no device to hold — so the content tiles carry the frame instead.
