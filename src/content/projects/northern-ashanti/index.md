@@ -5,7 +5,7 @@ categories: ['Brand', 'Graphic', 'Animation']
 featured: false
 order: 5
 status: ONGOING
-summary: A weekly social series for a Toronto knitwear label whose patterns are Adinkra symbols from Ghana. Each post teaches one symbol — name it, hide it back in the knit, let the viewer find it — turning a product shot into a reason to look twice. Three campaigns so far, each one a reel, a carousel, a set of Stories and a poster.
+summary: A weekly social series for a Toronto knitwear label whose patterns are Adinkra symbols from Ghana. Each post teaches one symbol — name it, hide it back in the knit, let the viewer find it — turning a product shot into a reason to look twice. Four campaigns so far — three symbols and the brand's own seven-year archive — each cut into a reel, a carousel, Stories and a poster.
 
 meta:
   date: 2026.11 — ongoing
@@ -13,7 +13,7 @@ meta:
   role: Digital Marketing Coordinator — calendar, art direction, motion, edit
   channels: Instagram · TikTok · Facebook
   cadence: Weekly — one shoot cut into vertical video, carousels and Stories
-  shipped: 3 campaigns · 7 films · 3 carousels · 2 posters
+  shipped: 4 campaigns · 8 films · 4 carousels · 2 posters
   tools: Photoshop · After Effects · Premiere · ffmpeg
 
 heroFit: contain
@@ -233,7 +233,58 @@ from the shot list.
 The founder's note on the first score was "eerie, AI-sounding, odd noise floor —
 the piano was fine." Version 6 is piano only.
 
-## F — THE REST OF THE CALENDAR
+## F — CAMPAIGN 04 · THE ARCHIVE
+
+Northern Ashanti has been going since 2017 and its own history existed nowhere
+a customer could see it. The founder could tell you that the first three scarves
+were named Kofi, Kwasi and Yaw after her brothers; the internet could not.
+
+So: seven years in twenty-seven seconds. Seven archive photographs, each under
+the wordmark, each carrying its year and what shipped that year — 2017 the first
+kente scarves, 2018 Neck and Temple, 2020 crewnecks, 2021 the first Adinkra
+scarves, 2024 all three new designs in Adinkra. The line the whole thing is
+built to deliver is the last one: the symbols aren't a new direction, they're
+where seven years of the brand was heading.
+
+<div class="rows-2">
+
+<p><video src="/media/northern-ashanti/reel-08-evolution.mp4" poster="/media/northern-ashanti/reel-08-evolution-poster.jpg" width="1080" height="1920" muted loop playsinline preload="none" data-autoplay aria-label="The Evolution of Northern Ashanti — archive film"></video></p>
+
+</div>
+
+<div class="rows-4">
+
+![2017 — Kofi, Kwasi and Yaw, the first three scarves](./f-evolution-01.jpg)
+
+![2018 — Neck and Temple](./f-evolution-02.jpg)
+
+![2018 — Back to Basics 3](./f-evolution-03.jpg)
+
+![2019 — apparel](./f-evolution-04.jpg)
+
+![2020 — crewnecks and cropped sweaters](./f-evolution-05.jpg)
+
+![2021 — the first Adinkra scarves and toques](./f-evolution-06.jpg)
+
+![2024 — three new designs, all Adinkra](./f-evolution-07.jpg)
+
+</div>
+
+**One piece, six posts.** It shipped as a delivery folder rather than a file:
+TikTok video and a separate TikTok photo post with its own title field,
+Instagram carousel and Instagram reel on different days, LinkedIn photo post for
+the company page and a 4:5 video alternative if the founder preferred video.
+Six captions, written for six readers — LinkedIn gets the full brand timeline,
+TikTok gets the hook. One sequencing note per post, so the person pressing
+publish doesn't have to decide anything.
+
+**And one flag.** The 2019 apparel still is a photograph of two people whose
+shoot date nobody could confirm. The year came off the still; it was still
+burned into the video. Rather than quietly pick a year, the delivery note says
+exactly that, says the carousel is the verified version, and asks for the date
+before the video goes up.
+
+## G — THE REST OF THE CALENDAR
 
 Not every week is a symbol. The same grammar — one idea, held for ten seconds,
 with the product as the whole frame — carries the seasonal posts too. *Afehyia
@@ -247,7 +298,7 @@ catalogue are the same shot.
 
 </div>
 
-## G — HOW IT ACTUALLY GETS MADE
+## H — HOW IT ACTUALLY GETS MADE
 
 Marketing case studies usually show the last frame. The useful part is the
 middle.
@@ -275,9 +326,9 @@ The motion and the illustration are built with AI tooling that I direct, review
 and correct — the same way the rest of this site is honest about where the
 pixels come from. The judgement in the list above is the job.
 
-## H — WHERE IT STANDS
+## I — WHERE IT STANDS
 
-The series is three campaigns old. It is too early to publish a lift number, and
+The series is four campaigns old. It is too early to publish a lift number, and
 I would rather show the system than a screenshot of a spike:
 
 - **Cadence held.** Weekly, across three channels, one shoot per campaign.
