@@ -6,6 +6,7 @@ interface Slide {
   video?: string;
   poster?: ImageMetadata;
   alt?: string;
+  silent?: boolean;
 }
 
 interface Props {
@@ -51,6 +52,7 @@ const posters = await Promise.all(
             data-video
             src={s.video}
             poster={posters[i]}
+            data-silent={s.silent ? '' : undefined}
             muted
             playsinline
             preload={i === 0 ? 'auto' : 'none'}
@@ -115,6 +117,13 @@ const posters = await Promise.all(
 
     const videoIn = (el: HTMLElement) => el.querySelector<HTMLVideoElement>('[data-video]');
 
+    /* 声音开关只在这一格真能出声的时候才露面 —— 没有音轨的片子
+       (gallery 里标了 silent) 不给按钮，免得点了没反应。 */
+    const hasSound = (el: HTMLElement) => {
+      const v = videoIn(el);
+      return !!v && !v.hasAttribute('data-silent');
+    };
+
     const clearTimer = () => {
       if (timer !== null) { clearTimeout(timer); timer = null; }
     };
@@ -147,7 +156,7 @@ const posters = await Promise.all(
       });
 
       /* 声音开关只在视频那一格出现，别挂在图片上碍事 */
-      root.classList.toggle('on-video', !!videoIn(slides[to]));
+      root.classList.toggle('on-video', hasSound(slides[to]));
 
       if (counter) {
         counter.textContent =
@@ -221,7 +230,7 @@ const posters = await Promise.all(
     });
 
     /* 起播 */
-    root.classList.toggle('on-video', !!videoIn(slides[0]));
+    root.classList.toggle('on-video', hasSound(slides[0]));
     const first = videoIn(slides[0]);
     if (first) first.play().catch(() => {});
     schedule();

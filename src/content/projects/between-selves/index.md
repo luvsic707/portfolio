@@ -32,6 +32,7 @@ gallery:
   #
   # 轮播不会把视频切断：有视频的那一格不排定时器，等 ended 再翻页。
   - video: /media/between-selves/a-walkthrough.mp4
+    silent: true
     poster: ./a-walkthrough-poster.jpg
     alt: Walking the room — five hours, a hundred and fifty people
   - image: ./hero-01.jpg

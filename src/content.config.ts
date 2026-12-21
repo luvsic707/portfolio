@@ -52,6 +52,11 @@ const projects = defineCollection({
             video: z.string().optional(),  // '/media/<slug>/demo.mp4'，放在 public 里
             poster: image().optional(),    // 视频的占位图
             alt: z.string().optional(),
+            /* 这条片子根本没有音轨。开屏的声音开关是真能开声的时候才出现 ——
+               挂在一条无声的片子上，点下去什么都不会发生，那是个死按钮。
+               用声明不用探测：Chrome 的 webkitAudioDecodedByteCount 在静音
+               自动播放时经常停在 0，拿它判断会把有声的片子也一起藏掉。 */
+            silent: z.boolean().optional(),
           })
         )
         .optional(),
