@@ -150,6 +150,10 @@ def work_card() -> None:
     print('public/og-work.png')
 
 
+HOME_LEAD = 'eden-of-east'   # 排头钉死这件
+HOME_DROP = 'nuo2'           # 那只纸袋不上首页卡
+
+
 def home_card() -> None:
     """首页的分享卡。
 
@@ -157,12 +161,17 @@ def home_card() -> None:
     代表不了一个「multidisciplinary designer」，而首页恰恰是贴得最多的那个
     链接：私信、LinkedIn、简历页脚，每次出来的都是同一只袋子。
 
-    所以这里改成一排五张封面。选法是算出来的，不是挑出来的：按 order 走，
-    每个大类只取它出现的第一件，取满五个 —— 于是这一排天然横跨五个不同的
+    所以这里改成一排四张封面。选法是算出来的，不是挑出来的：按 order 走，
+    每个大类只取它出现的第一件，取满四个 —— 于是这一排天然横跨四个不同的
     领域，加了新作品也会自己跟着换。
+
+    只有头一张是钉死的：那只纸袋当脸实在太寒碜，排头换成《东之伊甸》那张
+    供台 —— 画得最满、缩到拇指大还看得出是手画的。糯氧从这一排里剔掉，
+    Brand 那格自然落到下一件。
     """
-    ps = [p for p in projects() if p[2]]
-    picks, seen = [], set()
+    ps = [p for p in projects() if p[2] and p[1].name not in (HOME_LEAD, HOME_DROP)]
+    lead = next(p for p in projects() if p[1].name == HOME_LEAD and p[2])
+    picks, seen = [lead], {lead[5][0] if lead[5] else ''}
     for p in ps:
         cat = p[5][0] if p[5] else ''
         if cat in seen:
@@ -192,7 +201,7 @@ def home_card() -> None:
     d.text((PAD, H - PAD - 16),
            ' · '.join((p[5][0] if p[5] else '—').upper() for p in picks),
            font=font('Regular', 15), fill=FAINT)
-    d.text((W - PAD, H - PAD - 16), f'{len(ps)} PROJECTS',
+    d.text((W - PAD, H - PAD - 16), f'{len(projects())} PROJECTS',
            font=font('Regular', 15), fill=FAINT, anchor='ra')
 
     card.save(OUT / 'og-home.png')
