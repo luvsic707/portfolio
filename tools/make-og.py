@@ -54,8 +54,8 @@ def chrome(card: Image.Image) -> ImageDraw.ImageDraw:
     return d
 
 
-def projects() -> list[tuple[int, Path, str, str, str]]:
-    """(order, 文件夹, 封面文件名, 标题, 年份)，按 order 排。草稿不算。"""
+def projects() -> list[tuple[int, Path, str, str, str, list[str]]]:
+    """(order, 文件夹, 封面文件名, 标题, 年份, 分类)，按 order 排。草稿不算。"""
     out = []
     for f in (ROOT / 'src/content/projects').glob('*/index.md'):
         if f.parent.name.startswith('_'):
@@ -67,10 +67,23 @@ def projects() -> list[tuple[int, Path, str, str, str]]:
         c = re.search(r'^cover:\s*\./(\S+)', t, re.M)
         ti = re.search(r'^title:\s*(.+)', t, re.M)
         y = re.search(r'^year:\s*(.+)', t, re.M)
+        cats = re.search(r'^categories:\s*\[(.+?)\]', t, re.M)
         out.append((int(o.group(1)) if o else 999, f.parent,
                     c.group(1) if c else '', ti.group(1).strip() if ti else '',
-                    y.group(1).strip() if y else ''))
+                    y.group(1).strip() if y else '',
+                    re.findall(r"'([^']+)'", cats.group(1)) if cats else []))
     return sorted(out)
+
+
+def tile(card: Image.Image, d: ImageDraw.ImageDraw,
+         src: Path, x: int, y: int, w: int, h: int) -> None:
+    """按 w×h 居中裁一张封面贴上去，描一道发丝线。"""
+    im = Image.open(src).convert('RGB')
+    s = max(w / im.width, h / im.height)
+    im = im.resize((int(im.width * s + 1), int(im.height * s + 1)), Image.LANCZOS)
+    l, t = (im.width - w) // 2, (im.height - h) // 2
+    card.paste(im.crop((l, t, l + w, t + h)), (x, y))
+    d.rectangle([x, y, x + w - 1, y + h - 1], outline=LINE, width=1)
 
 
 def info_card() -> None:
@@ -126,15 +139,8 @@ def work_card() -> None:
     cw = (W - PAD * 2 - gap * (n - 1)) // n
     ch = int(cw * 3 / 4)
     y = H - PAD - 32 - ch
-    for i, (_, folder, cover, _t, _y) in enumerate(picks):
-        im = Image.open(folder / cover).convert('RGB')
-        s = max(cw / im.width, ch / im.height)
-        im = im.resize((int(im.width * s + 1), int(im.height * s + 1)), Image.LANCZOS)
-        l, t = (im.width - cw) // 2, (im.height - ch) // 2
-        im = im.crop((l, t, l + cw, t + ch))
-        x = PAD + i * (cw + gap)
-        card.paste(im, (x, y))
-        d.rectangle([x, y, x + cw - 1, y + ch - 1], outline=LINE, width=1)
+    for i, p in enumerate(picks):
+        tile(card, d, p[1] / p[2], PAD + i * (cw + gap), y, cw, ch)
 
     d.text((PAD, H - PAD - 18),
            'BRAND · GRAPHIC · GAME · ANIMATION · ILLUSTRATION · AR/VR · TATTOO',
@@ -144,6 +150,56 @@ def work_card() -> None:
     print('public/og-work.png')
 
 
+def home_card() -> None:
+    """首页的分享卡。
+
+    原来首页吃的是 SELECTED 第一件的封面 —— 也就是糯氧那只纸袋。一件包装
+    代表不了一个「multidisciplinary designer」，而首页恰恰是贴得最多的那个
+    链接：私信、LinkedIn、简历页脚，每次出来的都是同一只袋子。
+
+    所以这里改成一排五张封面。选法是算出来的，不是挑出来的：按 order 走，
+    每个大类只取它出现的第一件，取满五个 —— 于是这一排天然横跨五个不同的
+    领域，加了新作品也会自己跟着换。
+    """
+    ps = [p for p in projects() if p[2]]
+    picks, seen = [], set()
+    for p in ps:
+        cat = p[5][0] if p[5] else ''
+        if cat in seen:
+            continue
+        seen.add(cat)
+        picks.append(p)
+        if len(picks) == 4:
+            break
+
+    card = Image.new('RGB', (W, H), PAPER)
+    d = chrome(card)
+
+    d.text((PAD, 128), 'RT-000', font=font('Regular', 15), fill=FAINT)
+    d.text((PAD, 156), 'Jane Pu', font=font('Medium', 58), fill=INK)
+    d.text((PAD, 238), 'Designer & creative marketer · Toronto',
+           font=font('Regular', 22), fill=SOFT)
+
+    # 方块，不是 4:5。封面是 4:3 和 1:1 两种，裁成 4:5 要砍掉将近一半宽度 ——
+    # Speakmo 那张的标题会被切掉两头。1:1 只砍四分之一，字还在。
+    gap, n = 16, len(picks)
+    cw = (W - PAD * 2 - gap * (n - 1)) // n
+    ch = cw
+    y = H - PAD - 30 - ch
+    for i, p in enumerate(picks):
+        tile(card, d, p[1] / p[2], PAD + i * (cw + gap), y, cw, ch)
+
+    d.text((PAD, H - PAD - 16),
+           ' · '.join((p[5][0] if p[5] else '—').upper() for p in picks),
+           font=font('Regular', 15), fill=FAINT)
+    d.text((W - PAD, H - PAD - 16), f'{len(ps)} PROJECTS',
+           font=font('Regular', 15), fill=FAINT, anchor='ra')
+
+    card.save(OUT / 'og-home.png')
+    print('public/og-home.png')
+
+
 if __name__ == '__main__':
     info_card()
     work_card()
+    home_card()

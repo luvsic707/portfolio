@@ -48,13 +48,16 @@ const disciplines = CATEGORIES
   }))
   .filter((d) => d.code !== '00');
 
-/* 分享卡的图。项目页早就有了，首页一直没有 —— 可首页才是贴得最多的那个
-   链接（LinkedIn 的 Featured、私信、简历页脚）。没有 og:image 的时候，
-   LinkedIn 渲染的是一张灰底纯文字卡，对做视觉的人来说是最差的第一印象。
+/* 分享卡的图。首页是贴得最多的那个链接 —— 私信、LinkedIn 的 Featured、
+   简历页脚 —— 所以这张图是绝大多数人看到的第一眼。
 
-   取 SELECTED 第一件的封面，不另存一张图：封面本来就是为「一眼看懂这是
-   什么」裁的，而且换了选集它跟着换，不会哪天指向一件早就撤下的作品。 */
-const shareImage = featured[0]?.data.cover?.src ?? all[0]?.data.cover?.src;
+   原来取的是 SELECTED 第一件的封面，也就是糯氧那只纸袋：一件包装代表不了
+   一个 multidisciplinary designer，而且每次发链接出来的都是同一只袋子。
+
+   现在是 tools/make-og.py 现画的一张：名字、身份，加一排四张封面，按
+   「每个大类取它出现的第一件」算出来 —— 所以这一排天然横跨四个领域，
+   加了新作品重跑一次就会自己跟着换。 */
+const shareImage = '/og-home.png';
 ---
 
 <!-- 首页原来不传 title/description，吃 Base 的默认值
