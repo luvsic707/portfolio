@@ -13,7 +13,7 @@ meta:
   role: Digital Marketing Coordinator — calendar, art direction, motion, edit
   channels: Instagram · TikTok · Facebook · LinkedIn
   pillars: Symbol series · Story films · Heritage · Seasonal
-  shipped: 8 films · 4 carousels · 2 posters · 1 cross-channel package
+  shipped: 10 films · 4 carousels · 2 posters · 1 cross-channel package
   tools: Photoshop · After Effects · Premiere · ffmpeg
 
 heroFit: contain
@@ -245,6 +245,45 @@ the same frame.
 
 </div>
 
+<!-- auto:skip -->
+<div class="aside">
+
+<p><video src="/media/northern-ashanti/reel-09-card-tapping.mp4" poster="/media/northern-ashanti/reel-09-card-tapping-poster.jpg" width="1080" height="1920" muted loop playsinline preload="none" data-autoplay aria-label="How I solve 99% of my Christmas gifting — seven-second reel"></video></p>
+
+<div class="say">
+
+**"How I solve 99% of my Christmas gifting."** Seven seconds, nine taps. A card
+taps each piece of jewellery in turn and the whole gift list is done — the
+catalogue is the shot, and the joke carries it.
+
+The taps are the edit. Each one lands on a beat, and v07 exists because v06
+slowed the hand to make them fit, which read as lag. Here the hand runs at
+native speed on whole source frames; the stretch is hidden in the beat where the
+card rests on a piece.
+
+</div>
+
+</div>
+
+<!-- auto:skip -->
+<div class="aside">
+
+<p><video src="/media/northern-ashanti/reel-10-unboxing.mp4" poster="/media/northern-ashanti/reel-10-unboxing-poster.jpg" width="1080" height="1920" muted loop playsinline preload="none" data-autoplay aria-label="Christmas unboxing — twelve-second reel"></video></p>
+
+<div class="say">
+
+Twelve seconds, overhead, one unbroken gesture: the red box arrives, opens, and
+the scarf inside is Adinkra. The gift wrap does the seasonal work so the product
+never has to be dressed up as a present.
+
+Both ship with a note rather than a clean bill of health — the gifting track is
+lifted from a reference cut with no traceable owner, so it may be muted on
+upload. Here they run silent.
+
+</div>
+
+</div>
+
 ## G — HOW IT GETS MADE
 
 - About ten versions a campaign — v12, v09, v06.
@@ -264,7 +303,7 @@ correct. The list above is the job.
 
 ## H — WHERE IT STANDS
 
-Eight films in, across four pillars. Too early for a lift number, so: cadence
+Ten films in, across four pillars. Too early for a lift number, so: cadence
 held, weekly, across four channels; one shoot feeds a week; and there are dozens
 of Adinkra symbols left to run through a format that now repeats itself.
 
