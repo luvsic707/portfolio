@@ -13,7 +13,7 @@ meta:
   role: Digital Marketing Coordinator — calendar, art direction, motion, edit
   channels: Instagram · TikTok · Facebook · LinkedIn
   pillars: Symbol series · Story films · Heritage · Seasonal
-  shipped: 10 films · 4 carousels · 2 posters · 1 cross-channel package
+  shipped: 10 films · 4 carousels · 5 posters · 1 cross-channel package
   tools: Photoshop · After Effects · Premiere · ffmpeg
 
 heroFit: contain
@@ -283,6 +283,27 @@ upload. Here they run silent.
 </div>
 
 </div>
+
+Three holiday posters, each cut to four sizes — Instagram 4:5, story 9:16,
+LinkedIn 1200×627, and A3 at 300 dpi for print.
+
+<div class="rows-3">
+
+![Afehyia pa! — the greeting knitted stitch by stitch in the brand's own knit grid](./g-christmas-01-knit.jpg)
+
+![The Gift of Meaning — a magazine cover built around the retouched gift-box shot](./g-christmas-02-gift-of-meaning.jpg)
+
+![Afehyia pa! Wrap it. Gift it. Wear it. — the loud cut, red on mint](./g-christmas-03-wrap-it.jpg)
+
+</div>
+
+The knit poster is drawn, not photographed: every stitch sits on the same grid
+built for Asase Ye Duru, so a Christmas sweater and an Adinkra scarf come out of
+the same material. The other two are one product shot in two registers — Didot
+and white space, then condensed red caps — because *louder* is a layout
+question, not a colour one.
+
+No prices, no discounts, no dates. Nothing I would have had to invent.
 
 ## G — HOW IT GETS MADE
 
